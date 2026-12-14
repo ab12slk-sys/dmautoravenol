@@ -737,24 +737,37 @@
 
         async function syncMasterData() {
             try {
-                const res = await fetchExcelLive(MASTER_FILE);
+                const [res, resLive] = await Promise.all([
+                    fetchExcelLive(MASTER_FILE),
+                    fetch('stoc_live.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+                ]);
+                let stocLiveMap = null;
+                if (resLive && resLive.ok) {
+                    try {
+                        const jLive = await resLive.json();
+                        if (jLive && jLive.stoc) stocLiveMap = jLive.stoc;
+                    } catch (e) { console.warn('Eroare parsare stoc_live.json:', e); }
+                }
                 const ab = await res.arrayBuffer();
                 const wb = XLSX.read(ab, {type: 'array'});
                 const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
                 allProductsRaw = data.map(r => {
                     const keys = Object.keys(r);
-                    const kName = keys.find(k => k.toLowerCase().includes("denumire"));
-                    const kPret = keys.find(k => k.toLowerCase().includes("pret fara tva") || (k.toLowerCase().includes("pret") && !k.toLowerCase().includes("cu tva")));
-                    const kStoc = keys.find(k => k.toLowerCase().includes("cantitate") || k.toLowerCase().includes("stoc"));
-                    const kSubcat = keys.find(k => k.toLowerCase().includes("subcategorie"));
-                    
+                    const kName = keys.find(k => k.toLowerCase().includes('denumire'));
+                    const kPret = keys.find(k => k.toLowerCase().includes('pret fara tva') || (k.toLowerCase().includes('pret') && !k.toLowerCase().includes('cu tva')));
+                    const kStoc = keys.find(k => k.toLowerCase().includes('cantitate') || k.toLowerCase().includes('stoc'));
+                    const kSubcat = keys.find(k => k.toLowerCase().includes('subcategorie'));
+
                     const name = kName && r[kName] ? r[kName].toString().trim() : 'Necunoscut';
+                    const normName = name.replace(/\s+/g, ' ').trim().toUpperCase();
                     const pretNet = kPret ? parseExcelNumber(r[kPret]) : 0;
-                    const stocCalculat = kStoc ? parseExcelNumber(r[kStoc]) : 0;
-                    
+                    const stocCalculat = (stocLiveMap && Object.prototype.hasOwnProperty.call(stocLiveMap, normName))
+                        ? parseExcelNumber(stocLiveMap[normName])
+                        : (kStoc ? parseExcelNumber(r[kStoc]) : 0);
+
                     const subcategorie = kSubcat && r[kSubcat] ? r[kSubcat].toString().trim().toUpperCase() : 'GENERAL';
-                    
-                    const prodId = encodeURIComponent(name + '___' + pretNet + '___' + stocCalculat).replace(/[']/g, "%27");
+
+                    const prodId = encodeURIComponent(name + '___' + pretNet + '___' + stocCalculat).replace(/[']/g, '%27');
 
                     return {
                         id: prodId,
@@ -765,7 +778,7 @@
                         isOferta: false
                     };
                 }).filter(p => p.denumire && p.denumire !== 'Necunoscut');
-            } catch (err) { console.error("Eroare stoc:", err); showToast("Eroare citire STOCEGIUNIE.xlsx"); }
+            } catch (err) { console.error('Eroare stoc:', err); showToast('Eroare citire STOCEGIUNIE.xlsx'); }
         }
 
         async function syncOferteData() {
