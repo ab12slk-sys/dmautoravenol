@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>DM Auto - Portal Agent</title>
     
     <link rel="manifest" href="manifest.json">
@@ -198,7 +198,7 @@
         }
     </style>
 </head>
-<body class="pb-32 sm:pb-44">
+<body class="pb-40 sm:pb-48">
 
     <!-- Containerul pt notificari scurte -->
     <div id="custom-toast">Mesaj Notificare</div>
@@ -572,7 +572,7 @@
         </div>
 
         <!-- NAVIGARE (BARA DE JOS) -->
-        <nav class="fixed bottom-0 w-full bg-white border-t border-gray-100 p-2 sm:p-4 flex justify-around shadow-[0_-20px_40px_-15px_rgba(0,0,0,0.15)] z-50 rounded-t-[2.5rem] sm:rounded-t-[3.5rem]">
+        <nav style="padding-bottom: max(38px, calc(env(safe-area-inset-bottom, 0px) + 12px));" class="fixed bottom-0 left-0 right-0 w-full bg-white border-t border-gray-100 pt-2.5 px-2 sm:pt-4 sm:px-4 flex justify-around shadow-[0_-20px_40px_-15px_rgba(0,0,0,0.15)] z-50 rounded-t-[2.5rem] sm:rounded-t-[3.5rem]">
             <button onclick="switchView('catalog')" class="nav-btn flex flex-col items-center text-dm-blue transition-colors" id="nav-catalog"><span class="text-2xl sm:text-3xl font-bold">🏠</span><span class="text-[9px] sm:text-[10px] font-black uppercase mt-1 tracking-wider">Catalog</span></button>
             <button onclick="switchView('oferte')" class="nav-btn flex flex-col items-center text-gray-400 transition-colors" id="nav-oferte"><span class="text-2xl sm:text-3xl font-bold text-red-500 drop-shadow-md">🎁</span><span class="text-[9px] sm:text-[10px] font-black uppercase mt-1 tracking-wider text-red-500">Oferte</span></button>
             <button onclick="switchView('cart')" class="nav-btn flex flex-col items-center text-gray-400 transition-colors relative" id="nav-cart">
