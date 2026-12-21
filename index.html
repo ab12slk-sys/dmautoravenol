@@ -268,6 +268,12 @@
         <div id="view-catalog" class="active-view">
             <!-- Noua Grilă de categorii -->
             <div id="brands-grid" class="p-3 sm:p-4 grid grid-cols-2 gap-3 sm:gap-5">
+
+                <!-- Categoria: DM Auto Professional (Brand Propriu - Primul) -->
+                <div id="card-DMAutoProfessional" onclick="selectCategory('DM Auto Professional')" class="category-card" style="background-color: #111827;">
+                    <img src="dmauto_pro_logo.png" alt="DM Auto Professional" class="absolute inset-0 w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='dmauto_pro_logo.jpg';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='dmauto_pro_logo.jpeg';}else if(this.dataset.fb==='2'){this.dataset.fb='3';this.src='logo_dmauto.png';this.className='absolute inset-0 w-full h-full object-contain p-4';}else{this.style.display='none';}">
+                    <div class="category-overlay"><h3 class="text-dm-yellow font-black text-sm sm:text-base uppercase italic tracking-tighter">DM AUTO PRO</h3></div>
+                </div>
                 
                 <!-- Categoria: Ravenol -->
                 <div id="card-Ravenol" onclick="selectCategory('Ravenol')" class="category-card" style="background-color: #1e293b; background-image: url('ravenol.jpg')">
@@ -600,6 +606,15 @@
         const SOLD_FILE = 'Facturi_Neincasate.xlsx';
         const DETALII_FACTURI_FILE = 'detalii_facturi.json';
 
+        const ALL_BRANDS = ['DM Auto Professional', 'Ravenol', 'Banner', 'Cyclon', 'Castrol', 'Cemsa', 'Repsol', 'Eurol', 'Ipercomp', 'Fuchs', 'Febi'];
+        const DM_PRO_SUBCAT_ORDER = ['ANTIGEL', 'ADBLUE', 'LICHID FRANA', 'INGRIJIRE AUTO'];
+        const DM_PRO_SUBCAT_ICONS = {
+            'ANTIGEL': '❄️',
+            'ADBLUE': '💧',
+            'LICHID FRANA': '🛑',
+            'INGRIJIRE AUTO': '✨'
+        };
+
         let currentAgent = null;
         let allProductsRaw = []; 
         let allOferteData = [];
@@ -765,7 +780,14 @@
                         ? parseExcelNumber(stocLiveMap[normName])
                         : (kStoc ? parseExcelNumber(r[kStoc]) : 0);
 
-                    const subcategorie = kSubcat && r[kSubcat] ? r[kSubcat].toString().trim().toUpperCase() : 'GENERAL';
+                    let subcategorie = kSubcat && r[kSubcat] ? r[kSubcat].toString().trim().toUpperCase() : 'GENERAL';
+
+                    if ((normName.startsWith('DM AUTO') || normName.startsWith('DMAUTO')) && (subcategorie === 'GENERAL' || subcategorie === '')) {
+                        if (normName.includes('ANTIGEL')) subcategorie = 'ANTIGEL';
+                        else if (normName.includes('ADBLUE')) subcategorie = 'ADBLUE';
+                        else if (normName.includes('FRANA') || normName.includes('FRÂN') || normName.includes('DOT')) subcategorie = 'LICHID FRANA';
+                        else if (normName.includes('DEGIVRANT') || normName.includes('DEICER') || normName.includes('DE-ICER')) subcategorie = 'INGRIJIRE AUTO';
+                    }
 
                     const prodId = encodeURIComponent(name + '___' + pretNet + '___' + stocCalculat).replace(/[']/g, '%27');
 
@@ -1256,14 +1278,15 @@
             document.getElementById('product-section').classList.add('view-hidden');
             document.getElementById('category-placeholder').classList.add('view-hidden');
             
-            ['Ravenol', 'Banner', 'Cyclon', 'Castrol', 'Cemsa', 'Repsol', 'Eurol', 'Ipercomp', 'Fuchs', 'Febi'].forEach(cat => {
-                const card = document.getElementById(`card-${cat}`); 
+            ALL_BRANDS.forEach(cat => {
+                const card = document.getElementById(`card-${cat.replace(/\s+/g, '')}`); 
                 if (card) card.classList.toggle('selected-category', cat === category);
             });
             
             currentCategoryData = allProductsRaw.filter(p => {
                 const n = p.denumire.toUpperCase();
                 
+                if (category === 'DM Auto Professional') return n.startsWith('DM AUTO') || n.startsWith('DMAUTO') || p.subcategorie === 'DM AUTO' || p.subcategorie === 'DM AUTO PROFESSIONAL';
                 if (category === 'Ravenol') return n.startsWith('RAV');
                 if (category === 'Cyclon') return n.startsWith('CYC');
                 if (category === 'Banner') return n.startsWith('BANNER') || n.startsWith('BAN');
@@ -1278,7 +1301,16 @@
                 return false;
             });
             
-            const uniqueSubcats = [...new Set(currentCategoryData.map(p => p.subcategorie))].sort();
+            const uniqueSubcats = [...new Set(currentCategoryData.map(p => p.subcategorie))].sort((a, b) => {
+                if (category === 'DM Auto Professional') {
+                    const ia = DM_PRO_SUBCAT_ORDER.indexOf(a);
+                    const ib = DM_PRO_SUBCAT_ORDER.indexOf(b);
+                    if (ia !== -1 || ib !== -1) {
+                        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+                    }
+                }
+                return a.localeCompare(b);
+            });
             renderSubcategories(category, uniqueSubcats);
             
             document.getElementById('subcategories-section').classList.remove('view-hidden');
@@ -1294,12 +1326,15 @@
                 return;
             }
 
-            container.innerHTML = subcats.map(sc => `
+            container.innerHTML = subcats.map(sc => {
+                const icon = (brandName === 'DM Auto Professional' && DM_PRO_SUBCAT_ICONS[sc]) ? DM_PRO_SUBCAT_ICONS[sc] : '📁';
+                return `
                 <div onclick="selectSubcategory('${sc}')" class="bg-white border-2 border-gray-100 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md cursor-pointer active:scale-95 transition-all text-center flex flex-col items-center justify-center min-h-[90px] sm:min-h-[110px]">
-                    <span class="text-2xl sm:text-3xl mb-2 text-dm-yellow drop-shadow-sm">📁</span>
+                    <span class="text-2xl sm:text-3xl mb-2 text-dm-yellow drop-shadow-sm">${icon}</span>
                     <span class="font-black text-dm-blue text-[10px] sm:text-[12px] uppercase tracking-widest leading-tight break-words">${sc}</span>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function selectSubcategory(subcat) {
@@ -1350,8 +1385,8 @@
             document.getElementById('category-placeholder').classList.remove('view-hidden'); 
             document.getElementById('brands-grid').classList.remove('view-hidden');
             
-            ['Ravenol', 'Banner', 'Cyclon', 'Castrol', 'Cemsa', 'Repsol', 'Eurol', 'Ipercomp', 'Fuchs', 'Febi'].forEach(cat => { 
-                const card = document.getElementById(`card-${cat}`); 
+            ALL_BRANDS.forEach(cat => { 
+                const card = document.getElementById(`card-${cat.replace(/\s+/g, '')}`); 
                 if (card) card.classList.remove('selected-category'); 
             }); 
             
