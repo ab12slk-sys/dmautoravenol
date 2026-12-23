@@ -733,6 +733,15 @@
                 county: 'SB',
                 allowedCounties: ['SB'],
                 zoneLabel: 'ZONA SIBIU (SB)'
+            },
+            'george': {
+                hash: '776aebe59887e3f9f8155ccb415081d82a572e76d66d0c23920e01873671e59f',
+                name: 'George (Depozit)',
+                filter: 'GEORGE',
+                role: 'user',
+                county: 'AB',
+                allowedCounties: ['AB', 'HD', 'SB'],
+                zoneLabel: 'DEPOZIT · AB / HD / SB'
             }
         };
 
@@ -855,6 +864,12 @@
 
         function isSuperuser() {
             return Boolean(currentAgent && currentAgent.role === 'superuser');
+        }
+
+        function hasMultiCountyAccess() {
+            if (!currentAgent) return false;
+            if (currentAgent.role === 'superuser') return true;
+            return Array.isArray(currentAgent.allowedCounties) && currentAgent.allowedCounties.length > 1;
         }
 
         // ====== CRIPTOGRAFIE WEB CRYPTO API (PBKDF2-SHA256 + AES-256-GCM) ======
@@ -1091,6 +1106,12 @@
                 navVanzari.classList.remove('view-hidden');
                 document.getElementById('clients-scope-subtitle').innerText = 'Acces global: HD · AB · SB · Toți clienții';
                 document.getElementById('btn-restantieri-label').innerText = 'VEZI RESTANȚIERII';
+                activeClientFilter = 'ALL';
+            } else if (hasMultiCountyAccess()) {
+                navVanzari.classList.add('view-hidden');
+                const zTxt = (currentAgent.allowedCounties || []).join(' · ');
+                document.getElementById('clients-scope-subtitle').innerText = `Acces depozit: ${zTxt}`;
+                document.getElementById('btn-restantieri-label').innerText = `VEZI RESTANȚIERII (${zTxt})`;
                 activeClientFilter = 'ALL';
             } else {
                 navVanzari.classList.add('view-hidden');
@@ -1384,6 +1405,14 @@
                     { key: 'OTHER', label: 'Altele / Fără' },
                     { key: 'MINE', label: 'Favoriți ⭐' }
                 ];
+            } else if (hasMultiCountyAccess()) {
+                tabs = [
+                    { key: 'ALL', label: 'Toți (AB/HD/SB)' },
+                    { key: 'AB', label: 'Alba (AB)' },
+                    { key: 'HD', label: 'Hunedoara (HD)' },
+                    { key: 'SB', label: 'Sibiu (SB)' },
+                    { key: 'MINE', label: 'Favoriți ⭐' }
+                ];
             } else {
                 const cName = COUNTY_LABELS[currentAgent.county] || currentAgent.county;
                 tabs = [
@@ -1674,7 +1703,7 @@
         }
 
         function renderRestantieriList() {
-            const scopeMsg = isSuperuser()
+            const scopeMsg = hasMultiCountyAccess()
                 ? (['HD', 'AB', 'SB'].includes(activeClientFilter) ? `Restanțieri ${COUNTY_LABELS[activeClientFilter]}...` : 'Se calculează datoriile...')
                 : `Restanțieri ${COUNTY_LABELS[currentAgent.county] || currentAgent.county}...`;
             showToast(scopeMsg);
@@ -1689,7 +1718,7 @@
                 let debtors = [];
                 const merged = [...manuallyCreatedClients, ...allClients].filter(c => {
                     if (!canAccessClient(c)) return false;
-                    if (isSuperuser()) {
+                    if (hasMultiCountyAccess()) {
                         const j = getClientJudet(c);
                         if (['HD', 'AB', 'SB'].includes(activeClientFilter)) return j === activeClientFilter;
                         if (activeClientFilter === 'OTHER') return !['HD', 'AB', 'SB'].includes(j);
@@ -1771,10 +1800,12 @@
         function openAddClient() {
             const sel = document.getElementById('new-client-judet');
             const locked = document.getElementById('new-client-judet-locked');
-            if (isSuperuser()) {
+            if (hasMultiCountyAccess()) {
                 sel.classList.remove('hidden');
                 locked.classList.add('hidden');
-                sel.value = ['HD', 'AB', 'SB'].includes(activeClientFilter) ? activeClientFilter : 'HD';
+                const optAlt = sel.querySelector('option[value="ALTELE"]');
+                if (optAlt) optAlt.hidden = !isSuperuser();
+                sel.value = ['HD', 'AB', 'SB'].includes(activeClientFilter) ? activeClientFilter : (currentAgent.county || 'AB');
             } else {
                 sel.classList.add('hidden');
                 locked.classList.remove('hidden');
@@ -1788,7 +1819,7 @@
             const l = document.getElementById('new-client-loc').value.trim().toUpperCase();
             if (!n || !l) { showToast("INTRODU NUME ȘI LOCALITATE (Câmpuri Obligatorii)!"); return; }
 
-            const judetVal = isSuperuser()
+            const judetVal = hasMultiCountyAccess()
                 ? document.getElementById('new-client-judet').value
                 : currentAgent.county;
 
@@ -1824,10 +1855,12 @@
             document.getElementById('edit-client-adresa').value = selectedClient.adresa || '';
             const judWrap = document.getElementById('edit-judet-wrapper');
             const judSel = document.getElementById('edit-client-judet');
-            if (isSuperuser()) {
+            if (hasMultiCountyAccess()) {
                 judWrap.classList.remove('hidden');
+                const optAlt = judSel.querySelector('option[value="ALTELE"]');
+                if (optAlt) optAlt.hidden = !isSuperuser();
                 const curJ = normalizeJudet(selectedClient.judet);
-                judSel.value = ['HD', 'AB', 'SB'].includes(curJ) ? curJ : 'ALTELE';
+                judSel.value = ['HD', 'AB', 'SB'].includes(curJ) ? curJ : (isSuperuser() ? 'ALTELE' : (currentAgent.county || 'AB'));
             } else {
                 judWrap.classList.add('hidden');
             }
@@ -1839,7 +1872,7 @@
             if (!newName) { showToast("NUME OBLIGATORIU!"); return; }
 
             const key = selectedClient.originalName;
-            const judetVal = isSuperuser()
+            const judetVal = hasMultiCountyAccess()
                 ? document.getElementById('edit-client-judet').value
                 : (selectedClient.judet || currentAgent.county);
 
