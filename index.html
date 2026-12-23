@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>DM Auto - Portal Agent</title>
-    
+
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#003366">
     <meta name="mobile-web-app-capable" content="yes">
@@ -14,10 +14,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SheetJS pentru citirea fisierelor Excel -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
-    
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
-        
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
@@ -29,8 +29,7 @@
         .bg-dm-blue { background-color: #003366; }
         .text-dm-yellow { color: #ffcc00; }
         .bg-dm-yellow { background-color: #ffcc00; }
-        
-        /* Stiluri pentru cardurile de categorii */
+
         .category-card {
             position: relative;
             overflow: hidden;
@@ -44,13 +43,11 @@
             border: 4px solid transparent;
         }
 
-        /* Efect de apasare (pentru mobil) */
-        .category-card:active, .mode-btn:active, .qty-btn:active, .nav-btn:active, .action-btn:active { 
-            transform: scale(0.92); 
+        .category-card:active, .mode-btn:active, .qty-btn:active, .nav-btn:active, .action-btn:active {
+            transform: scale(0.92);
             filter: brightness(0.9);
         }
 
-        /* Gradient intunecat peste imaginile categoriilor pentru a face textul lizibil */
         .category-overlay {
             background: linear-gradient(to top, rgba(0, 30, 60, 0.95) 0%, rgba(0, 30, 60, 0.4) 60%, transparent 100%);
             position: absolute;
@@ -61,7 +58,6 @@
             padding: 1rem;
         }
 
-        /* Bulina rosie cu numarul de produse din cos */
         .cart-badge {
             position: absolute;
             top: -8px;
@@ -79,7 +75,7 @@
             border: 3px solid white;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
-        
+
         @media (min-width: 640px) {
             .cart-badge {
                 top: -10px;
@@ -92,7 +88,7 @@
         }
 
         .view-hidden { display: none !important; }
-        
+
         .selected-category {
             border-color: #ffcc00;
             transform: scale(1.03);
@@ -108,7 +104,7 @@
             transition: all 0.2s;
         }
         @media (min-width: 640px) { .client-card { border-left-width: 12px; } }
-        
+
         .client-card.active-client {
             border-left-color: #ffcc00;
             background-color: #fffbeb;
@@ -146,12 +142,12 @@
             max-width: 400px;
         }
         @media (min-width: 640px) { #custom-toast { padding: 18px 36px; font-size: 14px; border-radius: 24px; width: auto; } }
-        
+
         #custom-toast.show { transform: translateX(-50%) translateY(0); }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
+
         .quick-order-table th {
             font-size: 10px;
             color: #64748b;
@@ -163,7 +159,7 @@
             background: #f8fafc;
             z-index: 10;
         }
-        
+
         .qty-btn {
             width: 42px;
             height: 42px;
@@ -178,10 +174,10 @@
         @media (min-width: 640px) {
             .qty-btn { width: 48px; height: 48px; border-radius: 16px; }
         }
-        
+
         .sheet-tab {
             padding: 8px 16px;
-            border-radius: 9999px; 
+            border-radius: 9999px;
             font-size: 12px;
             font-weight: 900;
             text-transform: uppercase;
@@ -193,8 +189,8 @@
             color: white;
         }
         .sheet-tab-inactive {
-            background-color: #f1f5f9; 
-            color: #64748b; 
+            background-color: #f1f5f9;
+            color: #64748b;
         }
     </style>
 </head>
@@ -210,35 +206,38 @@
                 <img src="logo_dmauto.png" alt="DM Auto Logo" class="h-24 sm:h-32 mb-4 sm:mb-6 object-contain" onerror="this.src='https://placehold.co/150x50/003366/ffcc00?text=DM+AUTO'">
                 <h2 class="text-dm-yellow font-black text-xl sm:text-2xl tracking-widest italic uppercase">Portal Agenți</h2>
             </div>
-            
+
             <div class="bg-white/10 backdrop-blur-xl p-6 sm:p-8 rounded-[2rem] sm:rounded-[3rem] border border-white/20 shadow-2xl">
                 <div class="mb-5 sm:mb-6 text-left">
                     <label class="block text-white/50 text-[10px] font-black uppercase mb-1 sm:mb-2 ml-1">Utilizator</label>
-                    <input type="text" id="login-user" placeholder="ex: calin" class="w-full bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 text-white text-base sm:text-lg focus:outline-none focus:border-dm-yellow transition-all uppercase">
+                    <input type="text" id="login-user" autocomplete="username" placeholder="Utilizator" onkeyup="if(event.key==='Enter') document.getElementById('login-pass').focus()" class="w-full bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 text-white text-base sm:text-lg focus:outline-none focus:border-dm-yellow transition-all uppercase">
                 </div>
                 <div class="mb-8 sm:mb-10 text-left">
                     <label class="block text-white/50 text-[10px] font-black uppercase mb-1 sm:mb-2 ml-1">Parolă</label>
-                    <input type="password" id="login-pass" placeholder="••••••••" class="w-full bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 text-white text-base sm:text-lg focus:outline-none focus:border-dm-yellow transition-all">
+                    <input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••" onkeyup="if(event.key==='Enter') handleLogin()" class="w-full bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-5 text-white text-base sm:text-lg focus:outline-none focus:border-dm-yellow transition-all">
                 </div>
-                <button onclick="handleLogin()" class="w-full bg-dm-yellow text-dm-blue py-4 sm:py-6 rounded-xl sm:rounded-2xl font-black uppercase shadow-xl active:scale-95 transition-all text-lg sm:text-xl tracking-tighter">Autentificare 🚀</button>
+                <button id="btn-login-submit" onclick="handleLogin()" class="w-full bg-dm-yellow text-dm-blue py-4 sm:py-6 rounded-xl sm:rounded-2xl font-black uppercase shadow-xl active:scale-95 transition-all text-lg sm:text-xl tracking-tighter">Autentificare 🚀</button>
                 <div id="login-error" class="mt-4 sm:mt-5 text-red-400 text-xs font-black hidden uppercase tracking-tighter text-center">Date incorecte!</div>
-                <p class="text-white/40 text-[10px] mt-6 leading-tight">Pentru demo, folosește userul: <strong class="text-white">calin</strong> și parola <strong class="text-white">mocean</strong></p>
+                <p class="text-white/40 text-[10px] mt-6 leading-tight uppercase tracking-widest">Acces restricționat DM Auto Sebeș</p>
             </div>
         </div>
     </div>
 
     <!-- APP CONTENT -->
     <div id="app-content" class="view-hidden">
-        
+
         <!-- HEADER-UL DE SUS -->
         <header class="bg-dm-blue text-white p-4 pb-8 sm:p-5 sm:pb-10 shadow-2xl rounded-b-[2.5rem] sm:rounded-b-[3.5rem] sticky top-0 z-40">
             <div class="flex items-center gap-3 sm:gap-5 mb-6 sm:mb-8">
                 <button id="header-back-btn" onclick="goBack()" class="bg-white/10 p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-white/20 active:scale-90 transition-all shadow-lg view-hidden">
                     <span class="text-xl sm:text-2xl font-black">⬅️</span>
                 </button>
-                
-                <div class="flex-1">
-                    <h1 class="text-xs sm:text-sm font-medium opacity-70 leading-none mb-1">Salut, <span id="agent-display-name" class="font-black text-white">Agent!</span></h1>
+
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-xs sm:text-sm font-medium opacity-80 leading-none mb-1 flex items-center gap-2 flex-wrap">
+                        <span>Salut, <span id="agent-display-name" class="font-black text-white">Agent!</span></span>
+                        <span id="agent-zone-badge" class="bg-dm-yellow/20 text-dm-yellow border border-dm-yellow/40 px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider"></span>
+                    </h1>
                     <button onclick="switchView('clients')" class="mt-1 sm:mt-2 w-full bg-black/40 border border-white/20 p-3 sm:p-4 rounded-xl sm:rounded-2xl flex flex-col items-start gap-1 active:scale-95 transition-all shadow-inner">
                         <span class="text-[8px] sm:text-[9px] font-black text-dm-yellow uppercase tracking-[0.2em] opacity-80">Client Actual:</span>
                         <div class="flex items-center justify-between w-full">
@@ -247,14 +246,14 @@
                         </div>
                     </button>
                 </div>
-                
+
                 <button onclick="triggerManualSync()" class="bg-white/10 p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-white/20 active:scale-90 transition-all shadow-lg flex-shrink-0">
                     <span class="text-2xl sm:text-3xl">🔄</span>
                 </button>
             </div>
 
             <div id="search-container" class="relative">
-                <input type="text" id="searchInput" onkeyup="if(event.key === 'Enter') filterProducts()" placeholder="Caută marfă (ex: RAV, 5W30)..." 
+                <input type="text" id="searchInput" onkeyup="if(event.key === 'Enter') filterProducts()" placeholder="Caută marfă (ex: RAV, 5W30)..."
                        class="w-full p-4 sm:p-6 pr-16 sm:pr-20 rounded-2xl sm:rounded-3xl text-gray-800 text-base sm:text-xl focus:outline-none shadow-2xl border-none font-semibold uppercase">
                 <div onclick="filterProducts()" class="absolute right-4 sm:right-6 top-3 sm:top-5 text-gray-300 cursor-pointer active:scale-90 active:text-dm-blue transition-all">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 sm:h-10 sm:w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -266,7 +265,6 @@
 
         <!-- ECRANUL 1: CATALOGUL DE PRODUSE (Acasa) -->
         <div id="view-catalog" class="active-view">
-            <!-- Noua Grilă de categorii -->
             <div id="brands-grid" class="p-3 sm:p-4 grid grid-cols-2 gap-3 sm:gap-5">
 
                 <!-- Categoria: DM Auto Professional (Brand Propriu - Primul) -->
@@ -274,17 +272,17 @@
                     <img src="dmauto_pro_logo.png" alt="DM Auto Professional" class="absolute inset-0 w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='dmauto_pro_logo.jpg';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='dmauto_pro_logo.jpeg';}else if(this.dataset.fb==='2'){this.dataset.fb='3';this.src='logo_dmauto.png';this.className='absolute inset-0 w-full h-full object-contain p-4';}else{this.style.display='none';}">
                     <div class="category-overlay"><h3 class="text-dm-yellow font-black text-sm sm:text-base uppercase italic tracking-tighter">DM AUTO PRO</h3></div>
                 </div>
-                
+
                 <!-- Categoria: Ravenol -->
                 <div id="card-Ravenol" onclick="selectCategory('Ravenol')" class="category-card" style="background-color: #1e293b; background-image: url('ravenol.jpg')">
                     <div class="category-overlay"><h3 class="text-white font-black text-sm sm:text-base uppercase italic tracking-tighter">RAVENOL</h3></div>
                 </div>
-                
+
                 <!-- Categoria: Banner -->
                 <div id="card-Banner" onclick="selectCategory('Banner')" class="category-card" style="background-color: #334155; background-image: url('banner.jpg')">
                     <div class="category-overlay"><h3 class="text-white font-black text-sm sm:text-base uppercase italic tracking-tighter">BANNER</h3></div>
                 </div>
-                
+
                 <!-- Categoria: Cyclon -->
                 <div id="card-Cyclon" onclick="selectCategory('Cyclon')" class="category-card" style="background-color: #475569; background-image: url('cyclon.jpg')">
                     <div class="category-overlay"><h3 class="text-white font-black text-sm sm:text-base uppercase italic tracking-tighter">CYCLON</h3></div>
@@ -324,10 +322,10 @@
                 <div id="card-Febi" onclick="selectCategory('Febi')" class="category-card" style="background-color: #b91c1c; background-image: url('febi_logo.jpg')">
                     <div class="category-overlay"><h3 class="text-white font-black text-sm sm:text-base uppercase italic tracking-tighter">FEBI</h3></div>
                 </div>
-                
+
             </div>
 
-            <!-- SECTIUNE NOUA: SUBCATEGORII -->
+            <!-- SECTIUNE: SUBCATEGORII -->
             <div id="subcategories-section" class="px-2 sm:px-4 view-hidden pt-2 sm:pt-4">
                 <div class="flex items-center justify-between mb-4 sm:mb-6 px-1">
                     <div class="flex items-center gap-3">
@@ -336,9 +334,7 @@
                     </div>
                 </div>
                 <p class="text-xs sm:text-sm font-bold text-gray-500 mb-4 px-1 uppercase tracking-widest">Alege Subcategoria</p>
-                <div id="subcategories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pb-8">
-                    <!-- Generat dinamic din JS -->
-                </div>
+                <div id="subcategories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pb-8"></div>
             </div>
 
             <div id="product-section" class="px-2 sm:px-4 view-hidden">
@@ -349,7 +345,7 @@
                     </div>
                     <span id="productCount" class="text-[10px] sm:text-xs text-gray-400 font-bold uppercase italic tracking-tighter text-right">...</span>
                 </div>
-                
+
                 <div class="bg-white rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl overflow-hidden border border-gray-100 mb-8 sm:mb-12">
                     <div class="overflow-x-auto max-h-[75vh]">
                         <table class="w-full text-left quick-order-table">
@@ -365,7 +361,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div id="category-placeholder" class="p-8 sm:p-12 text-center mt-4">
                 <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-[2rem] sm:rounded-[3rem] p-8 sm:p-12 shadow-inner">
                     <span class="text-5xl sm:text-7xl block mb-4 sm:mb-6 animate-bounce">👇</span>
@@ -401,24 +397,25 @@
 
         <!-- ECRANUL 2: BAZA DE CLIENȚI -->
         <div id="view-clients" class="view-hidden p-4 sm:p-5">
-            <div class="flex justify-between items-center mb-6 sm:mb-8">
-                <h2 class="text-2xl sm:text-3xl font-black text-dm-blue uppercase italic leading-none">👤 Baza Clienți</h2>
-                <button onclick="switchView('add-client')" class="bg-dm-yellow text-dm-blue px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black text-[10px] sm:text-xs uppercase shadow-xl">+ Client Nou</button>
+            <div class="flex justify-between items-center mb-4 sm:mb-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-dm-blue uppercase italic leading-none">👤 Baza Clienți</h2>
+                    <p id="clients-scope-subtitle" class="text-[10px] sm:text-xs font-black text-gray-400 uppercase tracking-widest mt-1"></p>
+                </div>
+                <button onclick="openAddClient()" class="bg-dm-yellow text-dm-blue px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black text-[10px] sm:text-xs uppercase shadow-xl flex-shrink-0">+ Client Nou</button>
             </div>
-            
-            <button onclick="renderRestantieriList()" class="w-full bg-red-600 text-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl font-black uppercase shadow-xl mb-6 sm:mb-8 active:scale-95 transition-all text-sm sm:text-lg flex justify-center items-center gap-3">
-                <span class="text-2xl sm:text-3xl">🚨</span> VEZI TOȚI RESTANȚIERII
+
+            <button onclick="renderRestantieriList()" id="btn-restantieri" class="w-full bg-red-600 text-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl font-black uppercase shadow-xl mb-6 sm:mb-8 active:scale-95 transition-all text-sm sm:text-lg flex justify-center items-center gap-3">
+                <span class="text-2xl sm:text-3xl">🚨</span> <span id="btn-restantieri-label">VEZI RESTANȚIERII</span>
             </button>
 
             <div class="relative mb-6 sm:mb-8">
                 <input type="text" id="clientSearch" onkeyup="filterClients()" placeholder="Nume, Oraș sau CIF..." class="w-full p-4 sm:p-6 rounded-2xl sm:rounded-3xl text-gray-800 text-base sm:text-xl focus:outline-none shadow-xl border border-gray-100 font-semibold uppercase">
                 <div class="absolute right-4 sm:right-6 top-4 sm:top-5 text-gray-300 text-xl sm:text-2xl">🔍</div>
             </div>
-            
-            <div class="flex gap-2 sm:gap-3 mb-6 sm:mb-8 overflow-x-auto pb-2 no-scrollbar">
-                <button onclick="toggleClientFilter(true)" id="btnFilterMyClients" class="sheet-tab sheet-tab-inactive shadow-md">Zona Mea ⭐</button>
-                <button onclick="toggleClientFilter(false)" id="btnFilterAllClients" class="sheet-tab sheet-tab-active shadow-lg">Toți Clienții</button>
-            </div>
+
+            <!-- Filtre dinamice (Agent normal: doar judetul lui + Favoriti; Superuser: Toti / HD / AB / SB / Altele / Favoriti) -->
+            <div id="client-filter-tabs" class="flex gap-2 sm:gap-3 mb-6 sm:mb-8 overflow-x-auto pb-2 no-scrollbar"></div>
 
             <div id="clients-list" class="space-y-3 sm:space-y-5 overflow-y-auto max-h-[75vh] pr-1 sm:pr-2"></div>
         </div>
@@ -428,8 +425,20 @@
             <h2 class="text-2xl sm:text-3xl font-black text-dm-blue uppercase italic mb-6 sm:mb-8">➕ Client Nou</h2>
             <div class="bg-white p-5 sm:p-8 rounded-[2rem] sm:rounded-[3rem] shadow-2xl border border-gray-100 space-y-4 sm:space-y-6">
                 <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Denumire Firmă</label><input type="text" id="new-client-name" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
-                <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Localitate</label><input type="text" id="new-client-loc" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
-                <div class="col-span-2"><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Adresă Livrare Completă</label><input type="text" id="new-client-adresa" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Localitate</label><input type="text" id="new-client-loc" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
+                    <div>
+                        <label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Județ</label>
+                        <select id="new-client-judet" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase">
+                            <option value="HD">HD - Hunedoara</option>
+                            <option value="AB">AB - Alba</option>
+                            <option value="SB">SB - Sibiu</option>
+                            <option value="ALTELE">Alte județe</option>
+                        </select>
+                        <div id="new-client-judet-locked" class="hidden w-full p-3 sm:p-5 bg-blue-50 text-dm-blue rounded-xl sm:rounded-2xl text-sm sm:text-lg font-black uppercase"></div>
+                    </div>
+                </div>
+                <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Adresă Livrare Completă</label><input type="text" id="new-client-adresa" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
                 <div class="grid grid-cols-2 gap-3 sm:gap-4">
                     <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">C.U.I / C.I.F.</label><input type="text" id="new-client-cif" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
                     <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Reg. Com.</label><input type="text" id="new-client-rc" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
@@ -444,7 +453,18 @@
             <h2 class="text-2xl sm:text-3xl font-black text-dm-blue uppercase italic mb-6 sm:mb-8">✏️ Corectează Client</h2>
             <div class="bg-white p-5 sm:p-8 rounded-[2rem] sm:rounded-[3rem] shadow-2xl border border-gray-100 space-y-4 sm:space-y-6">
                 <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Denumire</label><input type="text" id="edit-client-name" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
-                <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Oraș/Localitate</label><input type="text" id="edit-client-loc" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Oraș/Localitate</label><input type="text" id="edit-client-loc" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
+                    <div id="edit-judet-wrapper">
+                        <label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Județ</label>
+                        <select id="edit-client-judet" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase">
+                            <option value="HD">HD - Hunedoara</option>
+                            <option value="AB">AB - Alba</option>
+                            <option value="SB">SB - Sibiu</option>
+                            <option value="ALTELE">Alte județe</option>
+                        </select>
+                    </div>
+                </div>
                 <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">Adresă Livrare Fixă</label><input type="text" id="edit-client-adresa" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
                 <div class="grid grid-cols-2 gap-3 sm:gap-4">
                     <div><label class="block text-[9px] sm:text-[10px] font-black uppercase text-gray-400 mb-1 sm:mb-2 ml-1">C.I.F.</label><input type="text" id="edit-client-cif" class="w-full p-3 sm:p-5 bg-gray-50 border-none rounded-xl sm:rounded-2xl text-sm sm:text-lg font-bold focus:ring-2 focus:ring-dm-yellow transition-all uppercase"></div>
@@ -464,18 +484,18 @@
             </div>
 
             <h3 class="text-center text-gray-400 font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-4 sm:mb-5 text-sm sm:text-base">Ce vrei să faci cu acest client?</h3>
-            
+
             <div class="grid grid-cols-1 gap-4 sm:gap-5 mb-4 sm:mb-5">
                 <button onclick="selectMode('vanzare')" class="bg-dm-blue text-white shadow-2xl rounded-2xl sm:rounded-[2.5rem] py-6 sm:py-8 flex items-center justify-center gap-4 active:scale-95 transition-all border-b-4 border-dm-yellow">
                     <span class="text-4xl sm:text-5xl">🛒</span>
                     <span class="font-black uppercase tracking-widest text-lg sm:text-xl">Faci o Comandă Nouă</span>
                 </button>
             </div>
-            
+
             <button onclick="openEditClient()" class="w-full bg-gray-100 text-gray-600 shadow-md rounded-2xl sm:rounded-3xl py-4 sm:py-6 active:scale-95 transition-all mb-6 sm:mb-8 border border-gray-200">
                 <span class="font-black uppercase tracking-widest text-xs sm:text-sm flex items-center justify-center gap-2 sm:gap-3"><span class="text-xl sm:text-2xl">✏️</span> Editează Datele Clientului</span>
             </button>
-            
+
             <button onclick="switchView('clients')" class="text-center text-dm-blue font-black uppercase tracking-widest text-xs sm:text-sm opacity-50 underline w-full py-4">M-am răzgândit. Schimbă Clientul.</button>
         </div>
 
@@ -509,7 +529,7 @@
                 </div>
                 <button onclick="switchView('clients')" class="text-[10px] sm:text-xs font-black bg-dm-blue text-white px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl uppercase shadow-xl flex-shrink-0">Schimbă</button>
             </div>
-            
+
             <div class="bg-white rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-100 overflow-hidden mb-8 sm:mb-10">
                 <div class="overflow-x-auto max-h-[50vh]">
                     <table class="w-full text-left quick-order-table">
@@ -521,12 +541,10 @@
                 </div>
                 <div id="cart-empty-msg" class="p-12 sm:p-20 text-center text-gray-400 uppercase font-black text-base sm:text-lg italic view-hidden">Coșul este gol momentan.</div>
             </div>
-            
-            <!-- SUMAR COMANDA SI SELECTOR FACTURA/AVIZ -->
+
             <div id="cart-summary-box" class="bg-dm-blue text-white rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10 shadow-2xl relative overflow-hidden">
                 <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl pointer-events-none">💰</div>
-                
-                <!-- SELECTOR FACTURA SAU AVIZ -->
+
                 <div class="mb-5 sm:mb-8 bg-white/10 p-1 rounded-xl flex relative z-10 border border-white/20">
                     <label class="flex-1 text-center cursor-pointer relative">
                         <input type="radio" name="docType" value="FACTURĂ" class="peer sr-only" checked>
@@ -543,7 +561,7 @@
                     <span id="totalNoVat" class="text-3xl sm:text-5xl font-black italic tracking-tighter">0.00 RON</span>
                 </div>
                 <span id="totalWithVat" class="hidden">0.00 RON</span>
-                
+
                 <div class="grid grid-cols-2 gap-4 sm:gap-6 relative z-10">
                     <button onclick="salveazaComanda(true)" class="bg-blue-600 text-white py-4 sm:py-7 rounded-[1.5rem] sm:rounded-[2rem] font-black uppercase shadow-2xl flex flex-col items-center gap-1 sm:gap-2 text-xs sm:text-base border border-blue-400/50 hover:bg-blue-500">
                         <span class="text-xl sm:text-2xl">💾</span> SALVEAZĂ (Ciornă)
@@ -577,6 +595,94 @@
             </div>
         </div>
 
+        <!-- ECRANUL 5 (EXCLUSIV SUPERUSER - CALIN): RAPORT VANZARI LUNARE CRIPTAT -->
+        <div id="view-vanzari" class="view-hidden p-4 sm:p-5">
+            <div class="flex justify-between items-start mb-4 sm:mb-6 gap-3">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-dm-blue uppercase italic leading-none">📊 Vânzări G8</h2>
+                    <p id="vanzari-updated-at" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Raport criptat AES-256</p>
+                </div>
+                <span class="bg-green-100 text-green-700 border border-green-200 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider flex-shrink-0">🔒 Criptat</span>
+            </div>
+
+            <!-- Box incarcare / lipsa fisier -->
+            <div id="vanzari-loading-box" class="view-hidden bg-white rounded-[2rem] shadow-xl p-8 text-center mb-6">
+                <span class="text-4xl block mb-3">⏳</span>
+                <p class="font-black text-dm-blue uppercase text-sm mb-2">Se încarcă raportul criptat...</p>
+                <p class="text-xs text-gray-400 font-semibold">Dacă nu apare în câteva secunde, apasă butonul 🔄 de sus.</p>
+            </div>
+
+            <!-- Box deblocare (doar daca lipseste cheia locala sau parola s-a schimbat) -->
+            <div id="vanzari-unlock-box" class="view-hidden bg-white rounded-[2rem] shadow-2xl border border-yellow-200 p-6 sm:p-8 mb-6 text-center">
+                <span class="text-4xl block mb-3">🔐</span>
+                <h3 class="text-lg font-black text-dm-blue uppercase mb-2">Deblochează Raportul</h3>
+                <p class="text-xs text-gray-500 font-semibold mb-4">Introdu parola contului Călin pentru a decripta datele de vânzări pe acest dispozitiv.</p>
+                <input type="password" id="vanzari-unlock-pass" placeholder="Parolă Călin" onkeyup="if(event.key==='Enter') unlockVanzariManual()" class="w-full p-4 bg-gray-50 rounded-xl text-base font-bold mb-4 focus:outline-none focus:ring-2 focus:ring-dm-yellow">
+                <button onclick="unlockVanzariManual()" class="w-full bg-dm-blue text-dm-yellow py-4 rounded-xl font-black uppercase shadow-xl active:scale-95 transition-all">Decriptează Raportul 🔓</button>
+                <p id="vanzari-unlock-err" class="text-red-500 text-xs font-black uppercase mt-3 hidden">Parolă incorectă sau fișier incompatibil!</p>
+            </div>
+
+            <!-- Continut raport decriptat -->
+            <div id="vanzari-dashboard" class="space-y-5 sm:space-y-6">
+                <!-- Selector Luna + Tip document -->
+                <div class="bg-white rounded-[1.75rem] shadow-xl border border-gray-100 p-4 sm:p-5 space-y-4">
+                    <div>
+                        <label class="block text-[9px] font-black uppercase text-gray-400 tracking-widest mb-1.5">Luna de analiză</label>
+                        <select id="vanzari-month-select" onchange="onVanzariMonthChange()" class="w-full p-3.5 sm:p-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-dm-blue text-sm sm:text-base uppercase focus:outline-none focus:ring-2 focus:ring-dm-yellow"></select>
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                        <button onclick="setVanzariDocMode('FA')" id="vdoc-FA" class="sheet-tab sheet-tab-active">Facturi + Avize</button>
+                        <button onclick="setVanzariDocMode('F')" id="vdoc-F" class="sheet-tab sheet-tab-inactive">Doar Facturi (F)</button>
+                        <button onclick="setVanzariDocMode('A')" id="vdoc-A" class="sheet-tab sheet-tab-inactive">Doar Avize (A)</button>
+                    </div>
+                </div>
+
+                <!-- KPI Grid -->
+                <div id="vanzari-kpi-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
+
+                <!-- Defalcare pe Judete -->
+                <div class="bg-white rounded-[1.75rem] shadow-xl border border-gray-100 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm sm:text-base font-black text-dm-blue uppercase italic tracking-wider">🗺️ Vânzări pe Județe</h3>
+                        <span class="text-[9px] font-black text-gray-400 uppercase">Net fără TVA / Cu TVA</span>
+                    </div>
+                    <div id="vanzari-judete-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Defalcare pe Agenti -->
+                <div class="bg-white rounded-[1.75rem] shadow-xl border border-gray-100 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm sm:text-base font-black text-dm-blue uppercase italic tracking-wider">👥 Vânzări pe Agenți</h3>
+                        <span class="text-[9px] font-black text-gray-400 uppercase">Net fără TVA / Cu TVA</span>
+                    </div>
+                    <div id="vanzari-agenti-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Evolutie 6 luni -->
+                <div class="bg-white rounded-[1.75rem] shadow-xl border border-gray-100 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm sm:text-base font-black text-dm-blue uppercase italic tracking-wider">📈 Evoluție Ultimele 6 Luni</h3>
+                        <span class="text-[9px] font-black text-gray-400 uppercase">Net (RON)</span>
+                    </div>
+                    <div id="vanzari-trend-chart" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Top Clienti luna -->
+                <div class="bg-white rounded-[1.75rem] shadow-xl border border-gray-100 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                        <h3 class="text-sm sm:text-base font-black text-dm-blue uppercase italic tracking-wider">🏆 Top Clienți (Lună)</h3>
+                        <div class="flex gap-1.5" id="vanzari-top-judet-filters">
+                            <button onclick="setTopClientJudet('ALL')" id="vtop-ALL" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-dm-blue text-white">Toți</button>
+                            <button onclick="setTopClientJudet('AB')" id="vtop-AB" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-gray-100 text-gray-500">AB</button>
+                            <button onclick="setTopClientJudet('HD')" id="vtop-HD" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-gray-100 text-gray-500">HD</button>
+                            <button onclick="setTopClientJudet('SB')" id="vtop-SB" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-gray-100 text-gray-500">SB</button>
+                        </div>
+                    </div>
+                    <div id="vanzari-top-clienti" class="divide-y divide-gray-100"></div>
+                </div>
+            </div>
+        </div>
+
         <!-- NAVIGARE (BARA DE JOS) -->
         <nav style="padding-bottom: max(38px, calc(env(safe-area-inset-bottom, 0px) + 12px));" class="fixed bottom-0 left-0 right-0 w-full bg-white border-t border-gray-100 pt-2.5 px-2 sm:pt-4 sm:px-4 flex justify-around shadow-[0_-20px_40px_-15px_rgba(0,0,0,0.15)] z-50 rounded-t-[2.5rem] sm:rounded-t-[3.5rem]">
             <button onclick="switchView('catalog')" class="nav-btn flex flex-col items-center text-dm-blue transition-colors" id="nav-catalog"><span class="text-2xl sm:text-3xl font-bold">🏠</span><span class="text-[9px] sm:text-[10px] font-black uppercase mt-1 tracking-wider">Catalog</span></button>
@@ -587,18 +693,54 @@
                 <span class="text-[9px] sm:text-[10px] font-black uppercase mt-1 tracking-wider">Coș</span>
             </button>
             <button onclick="switchView('history')" class="nav-btn flex flex-col items-center text-gray-400 transition-colors" id="nav-history"><span class="text-2xl sm:text-3xl font-bold">📋</span><span class="text-[9px] sm:text-[10px] font-black uppercase mt-1 tracking-wider">Istoric</span></button>
+            <button onclick="switchView('vanzari')" class="nav-btn flex flex-col items-center text-gray-400 transition-colors view-hidden" id="nav-vanzari"><span class="text-2xl sm:text-3xl font-bold">📊</span><span class="text-[9px] sm:text-[10px] font-black uppercase mt-1 tracking-wider">Vânzări</span></button>
             <button onclick="handleLogout()" class="nav-btn flex flex-col items-center text-gray-300 transition-colors hover:text-red-400"><span class="text-2xl sm:text-3xl font-bold">🚪</span><span class="text-[9px] sm:text-[10px] font-black uppercase mt-1 tracking-wider">Ieșire</span></button>
         </nav>
     </div>
 
     <!-- ===== LOGICA APLICATIEI (JAVASCRIPT) ===== -->
     <script>
-        const TVA_RATE = 1.21; 
-        
+        const TVA_RATE = 1.21;
+        const SESSION_VER = 2;
+
+        // Configurare generata local pe Server (fara parole in clar)
+        const AUTH_SALT = '3915b6b7236b5d97fe0fa475b9679477';
+        const AUTH_ITER = 100000;
         const AGENTS = {
-            'calin': { pass: 'mocean', name: 'Călin Mocean', filter: 'MOCEAN' },
-            'ovidiu': { pass: 'rahovean', name: 'Ovidiu Rahovean', filter: 'RAHOVEAN' },
-            'aurelian': { pass: 'folea', name: 'Aurelian', filter: 'AURELIAN' }
+            'calin': {
+                hash: 'c40c867df4ca752da16b08b0e05051f43baf21adeff332930eb1c2765d5dbb5d',
+                name: 'Călin Mocean',
+                filter: 'MOCEAN',
+                role: 'superuser',
+                county: 'HD',
+                allowedCounties: null,
+                zoneLabel: 'ADMIN · HD / AB / SB'
+            },
+            'ovidiu': {
+                hash: '49b97a2514dd33b5346a09b19ccc9caf71ff40cf4b35893662c59236289fa3bf',
+                name: 'Ovidiu Rahovean',
+                filter: 'RAHOVEAN',
+                role: 'user',
+                county: 'AB',
+                allowedCounties: ['AB'],
+                zoneLabel: 'ZONA ALBA (AB)'
+            },
+            'aurelian': {
+                hash: 'b3f09add1523849ceae28cdbfb16b7d259b2a5de234e1f56e7b2650bb4c53d71',
+                name: 'Aurelian Folea',
+                filter: 'FOLEA',
+                role: 'user',
+                county: 'SB',
+                allowedCounties: ['SB'],
+                zoneLabel: 'ZONA SIBIU (SB)'
+            }
+        };
+
+        const COUNTY_LABELS = {
+            'AB': 'Alba',
+            'HD': 'Hunedoara',
+            'SB': 'Sibiu',
+            'ALTELE': 'Alte județe'
         };
 
         const MASTER_FILE = 'STOCEGIUNIE.xlsx';
@@ -606,6 +748,7 @@
         const CLIENTS_FILE = 'LISTA_CLIENTI.xlsx';
         const SOLD_FILE = 'Facturi_Neincasate.xlsx';
         const DETALII_FACTURI_FILE = 'detalii_facturi.json';
+        const VANZARI_ENC_FILE = 'vanzari_calin.enc';
 
         const ALL_BRANDS = ['DM Auto Professional', 'Ravenol', 'Banner', 'Cyclon', 'Castrol', 'Cemsa', 'Repsol', 'Eurol', 'Ipercomp', 'Fuchs', 'Febi'];
         const DM_PRO_SUBCAT_ORDER = ['ANTIGEL', 'ADBLUE', 'LICHID FRANA', 'INGRIJIRE AUTO'];
@@ -617,32 +760,49 @@
         };
 
         let currentAgent = null;
-        let allProductsRaw = []; 
+        let allProductsRaw = [];
         let allOferteData = [];
         let allClients = [];
         let allSoldData = [];
         let allDetaliiFacturi = {};
-        
-        let manuallyCreatedClients = []; 
+
+        let manuallyCreatedClients = [];
         let editedClients = {};
-        let savedClientNames = []; 
-        let showOnlyMyClients = false; 
-        
+        let savedClientNames = [];
+        let activeClientFilter = 'ALL'; // 'ALL' | 'MINE' | 'HD' | 'AB' | 'SB' | 'OTHER'
+
         let selectedClient = null;
         let cart = {};
         let selectedCategory = null;
         let selectedSubcategory = null;
-        let currentCategoryData = []; 
+        let currentCategoryData = [];
         let currentActiveView = 'catalog';
         let navigationHistory = [];
         window.orderHistory = [];
         let currentViewingOrderIndex = null;
 
+        // Date vanzari criptate (exclusiv superuser)
+        let vanzariEncryptedPayload = null;
+        let vanzariData = null;
+        let vanzariSelectedMonth = null;
+        let vanzariDocMode = 'FA';
+        let vanzariTopJudet = 'ALL';
+        let tempSuperuserPass = null;
+
         function showToast(msg) {
-            const t = document.getElementById('custom-toast'); 
-            t.innerText = msg; 
+            const t = document.getElementById('custom-toast');
+            t.innerText = msg;
             t.classList.add('show');
             setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function normalizeName(name) {
@@ -657,43 +817,200 @@
                 .trim();
         }
 
+        function normalizeJudet(val) {
+            if (!val) return '';
+            let s = val.toString().trim().toUpperCase()
+                .replace(/[ĂÂ]/g, 'A')
+                .replace(/[Î]/g, 'I')
+                .replace(/[ȘŞ]/g, 'S')
+                .replace(/[ȚŢ]/g, 'T')
+                .replace(/^JUDETUL\s+/, '')
+                .replace(/^JUD\.?\s*/, '')
+                .trim();
+            if (s === 'ALBA' || s === 'AB') return 'AB';
+            if (s === 'HUNEDOARA' || s === 'HD') return 'HD';
+            if (s === 'SIBIU' || s === 'SB') return 'SB';
+            return s;
+        }
+
+        function getClientJudet(c) {
+            if (!c) return '';
+            const kName = Object.keys(c).find(k => k.toLowerCase().includes('denumire'));
+            const originalName = kName && c[kName] ? c[kName].toString().trim() : (c.originalName || c.name || '');
+            if (originalName && editedClients[originalName] && editedClients[originalName].judet !== undefined) {
+                return normalizeJudet(editedClients[originalName].judet);
+            }
+            const kJud = Object.keys(c).find(k => k.toLowerCase().includes('jud'));
+            if (kJud && c[kJud]) return normalizeJudet(c[kJud]);
+            return '';
+        }
+
+        function canAccessClient(c) {
+            if (!currentAgent) return false;
+            if (currentAgent.role === 'superuser') return true;
+            const allowed = currentAgent.allowedCounties || [];
+            const j = getClientJudet(c);
+            return allowed.includes(j);
+        }
+
+        function isSuperuser() {
+            return Boolean(currentAgent && currentAgent.role === 'superuser');
+        }
+
+        // ====== CRIPTOGRAFIE WEB CRYPTO API (PBKDF2-SHA256 + AES-256-GCM) ======
+
+        function bytesToHex(bytes) {
+            return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function bytesToB64(bytes) {
+            let bin = '';
+            const arr = new Uint8Array(bytes);
+            for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+            return btoa(bin);
+        }
+
+        function b64ToBytes(b64) {
+            const bin = atob(b64);
+            const out = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        async function deriveLoginHash(user, pass) {
+            if (!window.crypto || !window.crypto.subtle) {
+                throw new Error('Web Crypto indisponibil (necesită HTTPS).');
+            }
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey(
+                'raw',
+                enc.encode(pass),
+                'PBKDF2',
+                false,
+                ['deriveBits']
+            );
+            const bits = await crypto.subtle.deriveBits(
+                {
+                    name: 'PBKDF2',
+                    salt: enc.encode(`${AUTH_SALT}:${user}`),
+                    iterations: AUTH_ITER,
+                    hash: 'SHA-256'
+                },
+                keyMaterial,
+                256
+            );
+            return bytesToHex(new Uint8Array(bits));
+        }
+
+        async function deriveRawAesKeyFromPass(pass, saltBytes, iterations) {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey(
+                'raw',
+                enc.encode(pass),
+                'PBKDF2',
+                false,
+                ['deriveKey']
+            );
+            const aesKey = await crypto.subtle.deriveKey(
+                {
+                    name: 'PBKDF2',
+                    salt: saltBytes,
+                    iterations: iterations || 100000,
+                    hash: 'SHA-256'
+                },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                true,
+                ['decrypt']
+            );
+            const rawBuf = await crypto.subtle.exportKey('raw', aesKey);
+            return { aesKey, rawB64: bytesToB64(rawBuf) };
+        }
+
+        async function decryptVanzariPayload(encObj, passOrNull) {
+            if (!encObj || !encObj.salt || !encObj.iv || !encObj.ct) {
+                throw new Error('Format criptat invalid');
+            }
+            const iv = b64ToBytes(encObj.iv);
+            const ct = b64ToBytes(encObj.ct);
+
+            // 1) Incearca cheia derivata salvata pe telefonul lui Calin (daca salt-ul corespunde)
+            if (!passOrNull) {
+                const cachedRaw = localStorage.getItem('dmauto_vk_calin');
+                if (cachedRaw) {
+                    try {
+                        const cached = JSON.parse(cachedRaw);
+                        if (cached && cached.salt === encObj.salt && cached.k) {
+                            const keyBytes = b64ToBytes(cached.k);
+                            const aesKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+                            const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+                            return JSON.parse(new TextDecoder().decode(plainBuf));
+                        }
+                    } catch (e) {
+                        localStorage.removeItem('dmauto_vk_calin');
+                    }
+                }
+                throw new Error('NEED_PASSWORD');
+            }
+
+            // 2) Deriveaza cheia din parola introdusa
+            const saltBytes = b64ToBytes(encObj.salt);
+            const { aesKey, rawB64 } = await deriveRawAesKeyFromPass(passOrNull, saltBytes, encObj.iter || 100000);
+            const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+            const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+            localStorage.setItem('dmauto_vk_calin', JSON.stringify({ salt: encObj.salt, k: rawB64 }));
+            return parsed;
+        }
+
+        // ====== NAVIGARE SI AUTENTIFICARE ======
+
         function switchView(viewName, saveHistory = true) {
+            if (viewName === 'vanzari' && !isSuperuser()) {
+                showToast('ACCES RESTRICȚIONAT!');
+                return;
+            }
             if (saveHistory && currentActiveView !== viewName) navigationHistory.push(currentActiveView);
             currentActiveView = viewName;
-            
-            const views = ['catalog', 'oferte', 'cart', 'history', 'order-details', 'clients', 'add-client', 'edit-client', 'client-mode', 'incasare']; 
+
+            const views = ['catalog', 'oferte', 'cart', 'history', 'order-details', 'clients', 'add-client', 'edit-client', 'client-mode', 'incasare', 'vanzari'];
             views.forEach(v => { const el = document.getElementById(`view-${v}`); if (el) el.classList.add('view-hidden'); });
-            
+
             document.getElementById(`view-${viewName}`).classList.remove('view-hidden');
-            
+
             const backBtn = document.getElementById('header-back-btn');
             if (viewName === 'catalog') backBtn.classList.add('view-hidden'); else backBtn.classList.remove('view-hidden');
 
-            const navs = ['catalog', 'oferte', 'cart', 'history'];
-            navs.forEach(n => { 
-                const el = document.getElementById(`nav-${n}`); 
-                if (el) { 
-                    el.classList.remove('text-dm-blue'); 
-                    el.classList.add('text-gray-400'); 
-                } 
+            const navs = ['catalog', 'oferte', 'cart', 'history', 'vanzari'];
+            navs.forEach(n => {
+                const el = document.getElementById(`nav-${n}`);
+                if (el) {
+                    el.classList.remove('text-dm-blue');
+                    el.classList.add('text-gray-400');
+                }
             });
-            
+
             let activeNav = viewName;
             if (['add-client', 'edit-client', 'client-mode', 'incasare', 'clients'].includes(viewName)) activeNav = 'catalog';
             if (viewName === 'order-details') activeNav = 'history';
-            
-            const currentNav = document.getElementById(`nav-${activeNav}`); 
-            if (currentNav) { 
-                currentNav.classList.remove('text-gray-400'); 
-                currentNav.classList.add('text-dm-blue'); 
-            } 
-            
-            if (viewName === 'catalog') document.getElementById('search-container').classList.remove('view-hidden'); else document.getElementById('search-container').classList.add('view-hidden'); 
-            
-            if (viewName === 'cart') renderCart(); 
-            if (viewName === 'history') renderHistory(); 
+
+            const currentNav = document.getElementById(`nav-${activeNav}`);
+            if (currentNav) {
+                currentNav.classList.remove('text-gray-400');
+                currentNav.classList.add('text-dm-blue');
+            }
+
+            if (viewName === 'catalog') document.getElementById('search-container').classList.remove('view-hidden');
+            else document.getElementById('search-container').classList.add('view-hidden');
+
+            if (viewName === 'cart') renderCart();
+            if (viewName === 'history') renderHistory();
             if (viewName === 'oferte') renderOferte();
-            
+            if (viewName === 'clients') {
+                renderClientFilterTabs();
+                filterClients();
+            }
+            if (viewName === 'vanzari') renderVanzariDashboard();
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -702,41 +1019,102 @@
             else switchView('catalog');
         }
 
-        function handleLogin() {
+        async function handleLogin() {
             const u = document.getElementById('login-user').value.toLowerCase().trim();
-            const p = document.getElementById('login-pass').value.trim();
-            
-            if (AGENTS[u] && AGENTS[u].pass === p) {
-                currentAgent = { id: u, name: AGENTS[u].name, filter: AGENTS[u].filter };
-                localStorage.setItem('dmauto_session', JSON.stringify(currentAgent));
-                initApp();
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
+            const p = document.getElementById('login-pass').value;
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('btn-login-submit');
+            errEl.classList.add('hidden');
+
+            const agentCfg = AGENTS[u];
+            if (!agentCfg || !p) {
+                errEl.innerText = 'Date incorecte!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Se verifică... ⏳';
+            try {
+                const computedHash = await deriveLoginHash(u, p);
+                if (computedHash === agentCfg.hash) {
+                    currentAgent = {
+                        v: SESSION_VER,
+                        id: u,
+                        name: agentCfg.name,
+                        filter: agentCfg.filter,
+                        role: agentCfg.role,
+                        county: agentCfg.county,
+                        allowedCounties: agentCfg.allowedCounties,
+                        zoneLabel: agentCfg.zoneLabel
+                    };
+                    if (agentCfg.role === 'superuser') {
+                        tempSuperuserPass = p;
+                    } else {
+                        localStorage.removeItem('dmauto_vk_calin');
+                        tempSuperuserPass = null;
+                    }
+                    localStorage.setItem('dmauto_session', JSON.stringify(currentAgent));
+                    document.getElementById('login-pass').value = '';
+                    initApp();
+                } else {
+                    errEl.innerText = 'Date incorecte!';
+                    errEl.classList.remove('hidden');
+                }
+            } catch (e) {
+                console.error('Login crypto error:', e);
+                errEl.innerText = 'Eroare securitate browser (deschide link-ul HTTPS)!';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Autentificare 🚀';
             }
         }
 
-        function handleLogout() { localStorage.removeItem('dmauto_session'); location.reload(); }
+        function handleLogout() {
+            localStorage.removeItem('dmauto_session');
+            localStorage.removeItem('dmauto_vk_calin');
+            tempSuperuserPass = null;
+            vanzariData = null;
+            location.reload();
+        }
 
         function initApp() {
             if (!currentAgent) return;
             document.getElementById('view-login').classList.add('view-hidden');
             document.getElementById('app-content').classList.remove('view-hidden');
             document.getElementById('agent-display-name').innerText = currentAgent.name;
-            
-            loadAgentData(); 
+            document.getElementById('agent-zone-badge').innerText = currentAgent.zoneLabel || '';
+
+            const navVanzari = document.getElementById('nav-vanzari');
+            if (isSuperuser()) {
+                navVanzari.classList.remove('view-hidden');
+                document.getElementById('clients-scope-subtitle').innerText = 'Acces global: HD · AB · SB · Toți clienții';
+                document.getElementById('btn-restantieri-label').innerText = 'VEZI RESTANȚIERII';
+                activeClientFilter = 'ALL';
+            } else {
+                navVanzari.classList.add('view-hidden');
+                const cName = COUNTY_LABELS[currentAgent.county] || currentAgent.county;
+                document.getElementById('clients-scope-subtitle').innerText = `Acces strict: Județul ${cName} (${currentAgent.county})`;
+                document.getElementById('btn-restantieri-label').innerText = `VEZI RESTANȚIERII (${cName.toUpperCase()})`;
+                activeClientFilter = 'ALL';
+            }
+
+            renderClientFilterTabs();
+            loadAgentData();
             triggerManualSync();
         }
 
         async function fetchExcelLive(filename) {
             const cacheBuster = '?t=' + new Date().getTime();
             const path = window.location.pathname.includes('DM-Auto-App') ? `./${filename}${cacheBuster}` : filename + cacheBuster;
-            return await fetch(path);
+            return await fetch(path, { cache: 'no-store' });
         }
 
         function parseExcelNumber(s) {
             if (typeof s !== 'string') return typeof s === 'number' ? s : 0;
             if (s.includes('.') && s.includes(',')) {
-                if (s.lastIndexOf('.') > s.lastIndexOf(',')) s = s.replace(/,/g, ''); 
+                if (s.lastIndexOf('.') > s.lastIndexOf(',')) s = s.replace(/,/g, '');
                 else s = s.replace(/\./g, '').replace(',', '.');
             } else if (s.includes(',')) s = s.replace(',', '.');
             const p = parseFloat(s); return isNaN(p) ? 0 : p;
@@ -750,6 +1128,13 @@
             }
             return val;
         }
+
+        function formatMoney(val) {
+            const num = Number(val || 0);
+            return num.toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ====== SINCRONIZARE DATE ======
 
         async function syncMasterData() {
             try {
@@ -807,15 +1192,15 @@
         async function syncOferteData() {
             try {
                 const res = await fetchExcelLive(OFERTE_FILE);
-                if (!res.ok) return; 
+                if (!res.ok) return;
                 const ab = await res.arrayBuffer();
                 const wb = XLSX.read(ab, {type: 'array'});
-                
+
                 let targetSheetName = wb.SheetNames.find(n => n.toUpperCase().includes('EN-GROSS')) || wb.SheetNames[0];
                 const sh = wb.Sheets[targetSheetName];
-                
+
                 const raw = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "" });
-                
+
                 allOferteData = [];
                 for(let i=0; i<raw.length; i++) {
                     let r = raw[i];
@@ -829,15 +1214,15 @@
                     let albaRaw = r[3] !== undefined ? r[3].toString() : '';
                     let oradeaRaw = r[4] !== undefined ? r[4].toString() : '';
 
-                    const pretNet = parseExcelNumber(albaRaw); 
+                    const pretNet = parseExcelNumber(albaRaw);
                     const stocCalculat = parseExcelNumber(cantRaw);
-                    
+
                     const prodId = encodeURIComponent('OFERTA___' + name + '___' + cantRaw).replace(/[']/g, "%27");
 
                     allOferteData.push({
                         id: prodId,
                         denumire: "🎁 " + name,
-                        pret: pretNet, 
+                        pret: pretNet,
                         stoc: stocCalculat,
                         stocRaw: cantRaw,
                         achizitieRaw: formatPrice(achizitieRaw),
@@ -856,6 +1241,16 @@
                 const wb = XLSX.read(ab, {type: 'array'});
                 allClients = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
                 allClients.forEach((c, i) => c._id = 'excel_' + i);
+
+                // Verifica daca clientul selectat din localStorage mai este permis pt agent
+                if (selectedClient && !isSuperuser()) {
+                    const scJud = normalizeJudet(selectedClient.judet);
+                    if (!scJud || !(currentAgent.allowedCounties || []).includes(scJud)) {
+                        selectedClient = null;
+                        saveAgentData();
+                        updateClientUI();
+                    }
+                }
                 filterClients();
             } catch (err) { console.error("Eroare clienti:", err); showToast("Eroare citire LISTA_CLIENTI.xlsx"); }
         }
@@ -866,17 +1261,17 @@
                 const ab = await res.arrayBuffer();
                 const wb = XLSX.read(ab, {type: 'array'});
                 const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: ""});
-                
+
                 allSoldData = [];
                 for(let i=1; i<data.length; i++) {
                     let r = data[i];
                     if(!r || !r[0]) continue;
-                    
+
                     const clientName = r[0].toString().trim();
                     const fact = r[1] ? r[1].toString().trim() : '';
                     const totalFactura = parseExcelNumber(r[4]);
                     const restPlata = parseExcelNumber(r[5]);
-                    
+
                     if(clientName && fact) {
                         allSoldData.push({
                             client: clientName,
@@ -898,19 +1293,70 @@
             } catch (err) { console.warn("Nu s-au incarcat detaliile facturilor:", err); }
         }
 
+        async function syncVanzariCalin() {
+            if (!isSuperuser()) return;
+            try {
+                const res = await fetchExcelLive(VANZARI_ENC_FILE);
+                if (!res.ok) {
+                    console.warn('vanzari_calin.enc nu exista inca pe server.');
+                    return;
+                }
+                vanzariEncryptedPayload = await res.json();
+                try {
+                    vanzariData = await decryptVanzariPayload(vanzariEncryptedPayload, tempSuperuserPass);
+                    tempSuperuserPass = null; // sterge parola din RAM dupa derivarea cheii
+                    if (vanzariData && vanzariData.months && vanzariData.months.length > 0 && !vanzariSelectedMonth) {
+                        vanzariSelectedMonth = vanzariData.months[0].key;
+                    }
+                } catch (decErr) {
+                    console.warn('Raport vanzari necesita parola:', decErr);
+                    vanzariData = null;
+                }
+                if (currentActiveView === 'vanzari') renderVanzariDashboard();
+            } catch (err) {
+                console.warn('Eroare citire vanzari_calin.enc:', err);
+            }
+        }
+
+        async function unlockVanzariManual() {
+            const p = document.getElementById('vanzari-unlock-pass').value;
+            const errEl = document.getElementById('vanzari-unlock-err');
+            errEl.classList.add('hidden');
+            if (!p || !vanzariEncryptedPayload) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+            try {
+                vanzariData = await decryptVanzariPayload(vanzariEncryptedPayload, p);
+                document.getElementById('vanzari-unlock-pass').value = '';
+                if (vanzariData && vanzariData.months && vanzariData.months.length > 0 && !vanzariSelectedMonth) {
+                    vanzariSelectedMonth = vanzariData.months[0].key;
+                }
+                showToast('Raport decriptat cu succes! 🔓');
+                renderVanzariDashboard();
+            } catch (e) {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        // ====== CLIENTI SI SEPARARE PE JUDETE ======
+
         function loadAgentData() {
             const id = currentAgent.id;
             window.orderHistory = JSON.parse(localStorage.getItem(`dma_hist_${id}`) || '[]');
             cart = JSON.parse(localStorage.getItem(`dma_cart_${id}`) || '{}');
             selectedClient = JSON.parse(localStorage.getItem(`dma_cli_${id}`) || 'null');
             savedClientNames = JSON.parse(localStorage.getItem(`dma_sv_cli_${id}`) || '[]');
-            
+
             manuallyCreatedClients = JSON.parse(localStorage.getItem(`dma_man_cli_${id}`) || '[]');
-            manuallyCreatedClients.forEach((c, i) => { if(!c._id) c._id = 'manual_' + i; });
-            
+            manuallyCreatedClients.forEach((c, i) => {
+                if (!c._id) c._id = 'manual_' + i;
+                if (!c.judet && currentAgent.county) c.judet = currentAgent.county;
+            });
+
             editedClients = JSON.parse(localStorage.getItem(`dma_edit_cli_${id}`) || '{}');
-            
-            updateBadge(); 
+
+            updateBadge();
             updateClientUI();
         }
 
@@ -924,10 +1370,47 @@
             localStorage.setItem(`dma_edit_cli_${id}`, JSON.stringify(editedClients));
         }
 
+        function renderClientFilterTabs() {
+            const container = document.getElementById('client-filter-tabs');
+            if (!container || !currentAgent) return;
+
+            let tabs = [];
+            if (isSuperuser()) {
+                tabs = [
+                    { key: 'ALL', label: 'Toți Clienții' },
+                    { key: 'HD', label: 'Hunedoara (HD)' },
+                    { key: 'AB', label: 'Alba (AB)' },
+                    { key: 'SB', label: 'Sibiu (SB)' },
+                    { key: 'OTHER', label: 'Altele / Fără' },
+                    { key: 'MINE', label: 'Favoriți ⭐' }
+                ];
+            } else {
+                const cName = COUNTY_LABELS[currentAgent.county] || currentAgent.county;
+                tabs = [
+                    { key: 'ALL', label: `Toți din ${cName} (${currentAgent.county})` },
+                    { key: 'MINE', label: 'Favoriți ⭐' }
+                ];
+            }
+
+            container.innerHTML = tabs.map(t => `
+                <button onclick="setClientFilter('${t.key}')" class="sheet-tab ${activeClientFilter === t.key ? 'sheet-tab-active shadow-lg' : 'sheet-tab-inactive shadow-md'}">${t.label}</button>
+            `).join('');
+        }
+
+        function setClientFilter(key) {
+            activeClientFilter = key;
+            renderClientFilterTabs();
+            filterClients();
+        }
+
         function handleClientClick(clientId) {
             let baseClient = manuallyCreatedClients.find(c => c._id === clientId) || allClients.find(c => c._id === clientId);
-            
+
             if (!baseClient) { showToast("Eroare la încărcarea clientului!"); return; }
+            if (!canAccessClient(baseClient)) {
+                showToast("ACCES RESTRICȚIONAT PENTRU ACEST JUDEȚ!");
+                return;
+            }
 
             const kName = Object.keys(baseClient).find(k => k.toLowerCase().includes("denumire"));
             const kLoc = Object.keys(baseClient).find(k => k.toLowerCase().includes("localitate")) || 'localitate';
@@ -937,12 +1420,14 @@
             const kAdresa = Object.keys(baseClient).find(k => k.toLowerCase().includes("adres")) || 'adresa';
 
             const originalName = baseClient[kName] ? baseClient[kName].toString().trim() : "NECUNOSCUT";
+            const baseJudet = getClientJudet(baseClient);
 
             let clientData = {
                 _id: clientId,
                 originalName: originalName,
                 name: originalName,
                 loc: baseClient[kLoc] || '',
+                judet: baseJudet,
                 cif: baseClient[kCIF] || '',
                 rc: baseClient[kRC] || '',
                 tel: baseClient[kTel] || '',
@@ -961,7 +1446,7 @@
 
             const targetNorm = normalizeName(selectedClient.name);
             const mySold = allSoldData.filter(row => row.clientNorm.includes(targetNorm) || targetNorm.includes(row.clientNorm));
-            
+
             let totalSold = 0;
             mySold.forEach(r => totalSold += r.rest);
 
@@ -988,58 +1473,70 @@
         }
 
         function filterClients() {
-            const q = document.getElementById('clientSearch').value.toLowerCase().trim();
-            const merged = [...manuallyCreatedClients, ...allClients];
-            
+            const searchEl = document.getElementById('clientSearch');
+            const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
+            const merged = [...manuallyCreatedClients, ...allClients].filter(c => canAccessClient(c));
+
             const filtered = merged.filter(c => {
                 const kName = Object.keys(c).find(k => k.toLowerCase().includes("denumire"));
                 const kLoc = Object.keys(c).find(k => k.toLowerCase().includes("localitate"));
                 const kCIF = Object.keys(c).find(k => k.toLowerCase().includes("cod_fiscal"));
-                
+
                 const originalName = c[kName]?.toString() || "";
                 const edit = editedClients[originalName];
                 const name = edit ? edit.name : originalName;
                 const loc = edit ? edit.loc : (c[kLoc]?.toString() || "");
                 const cif = edit ? edit.cif : (c[kCIF]?.toString() || "");
                 const adresa = edit ? edit.adresa : "";
+                const jud = getClientJudet(c);
 
-                const match = name.toLowerCase().includes(q) || loc.toLowerCase().includes(q) || cif.toLowerCase().includes(q) || adresa.toLowerCase().includes(q);
-                
-                let agentMatch = true;
-                if (showOnlyMyClients && currentAgent) {
+                const match = name.toLowerCase().includes(q) || loc.toLowerCase().includes(q) || cif.toLowerCase().includes(q) || adresa.toLowerCase().includes(q) || jud.toLowerCase().includes(q);
+                if (!match) return false;
+
+                if (activeClientFilter === 'MINE') {
                     const kAgent = Object.keys(c).find(k => k.toLowerCase().includes("den_agent"));
                     const agentVal = (c[kAgent]?.toString().toUpperCase() || "");
-                    agentMatch = agentVal.includes(currentAgent.filter) || savedClientNames.includes(originalName);
+                    return savedClientNames.includes(originalName) || (currentAgent && agentVal.includes(currentAgent.filter));
                 }
-                return match && agentMatch;
+                if (activeClientFilter === 'HD' || activeClientFilter === 'AB' || activeClientFilter === 'SB') {
+                    return jud === activeClientFilter;
+                }
+                if (activeClientFilter === 'OTHER') {
+                    return !['HD', 'AB', 'SB'].includes(jud);
+                }
+                return true;
             });
             renderClients(filtered);
         }
 
         function renderClients(clients) {
-            const container = document.getElementById('clients-list'); 
-            
-            if (clients.length === 0) { 
-                container.innerHTML = '<p class="p-8 sm:p-10 text-center text-gray-400 italic font-bold text-sm sm:text-base">Niciun client găsit.</p>'; 
-                return; 
+            const container = document.getElementById('clients-list');
+
+            if (clients.length === 0) {
+                container.innerHTML = '<p class="p-8 sm:p-10 text-center text-gray-400 italic font-bold text-sm sm:text-base">Niciun client găsit în zona selectată.</p>';
+                return;
             }
-            
+
             container.innerHTML = clients.map(c => {
                 const kName = Object.keys(c).find(k => k.toLowerCase().includes("denumire"));
                 const kLoc = Object.keys(c).find(k => k.toLowerCase().includes("localitate"));
-                
-                const originalName = c[kName] ? c[kName].toString() : ''; 
+
+                const originalName = c[kName] ? c[kName].toString() : '';
                 const isSaved = savedClientNames.includes(originalName);
-                
+
                 const edit = editedClients[originalName];
                 const displayName = edit ? edit.name : originalName;
                 const displayLoc = edit ? edit.loc : (c[kLoc] || '-');
+                const jud = getClientJudet(c);
+                const judBadge = jud
+                    ? `<span class="inline-block bg-blue-50 text-dm-blue border border-blue-100 text-[9px] sm:text-xs font-black px-2 py-0.5 rounded-lg ml-1.5">${escapeHtml(jud)}</span>`
+                    : `<span class="inline-block bg-amber-50 text-amber-700 border border-amber-200 text-[9px] sm:text-xs font-black px-2 py-0.5 rounded-lg ml-1.5">FĂRĂ JUD.</span>`;
 
-                return `<div onclick="handleClientClick('${c._id}')" 
+                return `<div onclick="handleClientClick('${c._id}')"
                      class="client-card bg-white p-5 sm:p-7 rounded-2xl sm:rounded-[2.5rem] shadow-xl active:scale-[0.98] transition-all cursor-pointer flex justify-between items-center ${selectedClient && (selectedClient.name === displayName || selectedClient.name === originalName) ? 'active-client' : ''}">
                     <div class="flex-1 min-w-0 pr-3 sm:pr-4 pointer-events-none">
-                        <p class="text-base sm:text-2xl font-black text-dm-blue uppercase truncate leading-tight">${displayName}</p>
-                        <p class="text-[10px] sm:text-lg font-bold text-gray-400 mt-1">📍 ${displayLoc}</p>
+                        <p class="text-base sm:text-2xl font-black text-dm-blue uppercase truncate leading-tight">${escapeHtml(displayName)}</p>
+                        <p class="text-[10px] sm:text-lg font-bold text-gray-400 mt-1 flex items-center flex-wrap">📍 ${escapeHtml(displayLoc)}${judBadge}</p>
                     </div>
                     <button onclick="event.stopPropagation(); toggleSavedClient('${c._id}')" class="flex-shrink-0 pointer-events-auto rounded-full w-10 h-10 flex items-center justify-center ${isSaved ? 'bg-dm-yellow text-dm-blue' : 'bg-gray-100 text-gray-400'}"><span class="text-xl sm:text-2xl">${isSaved ? '⭐' : '☆'}</span></button>
                 </div>`;
@@ -1048,37 +1545,37 @@
 
         function toggleSavedClient(clientId) {
             let baseClient = manuallyCreatedClients.find(c => c._id === clientId) || allClients.find(c => c._id === clientId);
-            if (!baseClient) return;
-            
+            if (!baseClient || !canAccessClient(baseClient)) return;
+
             const kName = Object.keys(baseClient).find(k => k.toLowerCase().includes("denumire"));
             const originalName = baseClient[kName] ? baseClient[kName].toString() : '';
 
             const idx = savedClientNames.indexOf(originalName);
-            if (idx > -1) savedClientNames.splice(idx, 1); 
-            else savedClientNames.push(originalName); 
-            
-            saveAgentData(); 
-            filterClients(); 
+            if (idx > -1) savedClientNames.splice(idx, 1);
+            else savedClientNames.push(originalName);
+
+            saveAgentData();
+            filterClients();
         }
 
-        function selectMode(m) { 
-            if (m === 'vanzare') switchView('catalog'); 
-            else { renderSoldItems(); switchView('incasare'); } 
+        function selectMode(m) {
+            if (m === 'vanzare') switchView('catalog');
+            else { renderSoldItems(); switchView('incasare'); }
         }
 
         function parseDateString(dateVal) {
-            if (!dateVal || dateVal === '-') return new Date(0); 
+            if (!dateVal || dateVal === '-') return new Date(0);
             const str = dateVal.toString().trim();
             if (!isNaN(str) && str.length >= 4 && str.length <= 5) {
                 const excelDays = parseInt(str, 10);
-                return new Date((excelDays - 25569) * 86400 * 1000); 
+                return new Date((excelDays - 25569) * 86400 * 1000);
             }
             const parts = str.split(/[\.\-\/]/);
             if (parts.length >= 3) {
                 const d = parseInt(parts[0], 10);
-                const m = parseInt(parts[1], 10) - 1; 
+                const m = parseInt(parts[1], 10) - 1;
                 let y = parseInt(parts[2].substring(0, 4), 10);
-                if (y < 100) y += 2000; 
+                if (y < 100) y += 2000;
                 return new Date(y, m, d);
             }
             const fallback = new Date(str);
@@ -1098,20 +1595,20 @@
         function renderSoldItems() {
             const table = document.getElementById('sold-items-table');
             const disp = document.getElementById('display-sold');
-            
-            if (!selectedClient || !allSoldData.length) { 
-                table.innerHTML = '<tr><td colspan="2" class="p-8 sm:p-10 text-center font-bold text-gray-400 italic text-sm sm:text-base">Nu am găsit date.</td></tr>'; 
+
+            if (!selectedClient || !allSoldData.length) {
+                table.innerHTML = '<tr><td colspan="2" class="p-8 sm:p-10 text-center font-bold text-gray-400 italic text-sm sm:text-base">Nu am găsit date.</td></tr>';
                 disp.className = "text-4xl sm:text-5xl font-black text-red-600 tracking-tighter";
-                disp.innerText = "0.00 RON"; return; 
+                disp.innerText = "0.00 RON"; return;
             }
 
             const targetNorm = normalizeName(selectedClient.name);
             let mySold = allSoldData.filter(row => row.clientNorm.includes(targetNorm) || targetNorm.includes(row.clientNorm));
 
-            if (mySold.length === 0) { 
-                table.innerHTML = '<tr><td colspan="2" class="p-8 sm:p-10 text-center font-bold text-gray-400 italic text-sm sm:text-base">CLIENT LA ZI. ZERO RESTANȚE.</td></tr>'; 
+            if (mySold.length === 0) {
+                table.innerHTML = '<tr><td colspan="2" class="p-8 sm:p-10 text-center font-bold text-gray-400 italic text-sm sm:text-base">CLIENT LA ZI. ZERO RESTANȚE.</td></tr>';
                 disp.className = "text-4xl sm:text-5xl font-black text-green-600 tracking-tighter";
-                disp.innerText = "0.00 RON"; return; 
+                disp.innerText = "0.00 RON"; return;
             }
 
             mySold.sort((a, b) => parseDateString(a.data) - parseDateString(b.data));
@@ -1130,38 +1627,38 @@
                     ? produse.map(it => `
                         <div class="flex justify-between items-start py-2 border-b border-blue-100/80 last:border-none gap-2">
                             <div class="flex-1 min-w-0">
-                                <p class="font-black text-dm-blue text-[11px] sm:text-xs uppercase leading-tight">${it.p}</p>
+                                <p class="font-black text-dm-blue text-[11px] sm:text-xs uppercase leading-tight">${escapeHtml(it.p)}</p>
                                 <p class="text-[10px] text-gray-500 font-bold mt-0.5">${it.c} buc × ${Number(it.pu).toFixed(2)} RON net (${Number(it.pc).toFixed(2)} cu TVA)</p>
                             </div>
                             <span class="font-black text-dm-blue text-xs sm:text-sm whitespace-nowrap">${Number(it.t).toFixed(2)} RON</span>
                         </div>
                     `).join('')
                     : `<p class="text-[11px] text-gray-400 italic font-bold py-1">Produsele nu sunt disponibile pentru această factură.</p>`;
-                
+
                 return `<tr onclick="toggleDetaliiFactura(${idx})" class="border-b border-gray-100 cursor-pointer active:bg-blue-50/40 transition-colors">
                     <td class="pl-4 sm:pl-6 py-4 sm:py-6 leading-tight">
-                        <span class="font-black text-dm-blue text-sm sm:text-xl">FACT: ${row.factura}</span><br>
-                        <span class="text-[10px] sm:text-base text-gray-400 font-bold">${row.data}</span><br>
+                        <span class="font-black text-dm-blue text-sm sm:text-xl">FACT: ${escapeHtml(row.factura)}</span><br>
+                        <span class="text-[10px] sm:text-base text-gray-400 font-bold">${escapeHtml(row.data)}</span><br>
                         <span class="text-[10px] sm:text-xs text-blue-600 font-black tracking-widest mt-1 inline-block">TOTAL FACTURĂ: ${totalFactFmt} RON</span><br>
                         <span id="fact-arrow-${idx}" class="text-[10px] font-black text-dm-blue/70 bg-blue-50 px-2.5 py-1 rounded-lg mt-2 inline-block uppercase tracking-wider">Vezi produse ▼</span>
                     </td>
                     <td class="pr-4 sm:pr-6 text-right align-top pt-4 sm:pt-6">
                         <div class="flex flex-col items-end gap-2 sm:gap-3">
                             <span class="font-black ${colorClass} text-xl sm:text-3xl">${sign}${restFmt}</span>
-                            <button onclick="event.stopPropagation(); handleIncasareFactura('${row.factura}', ${row.rest})" class="bg-green-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl font-black text-[9px] sm:text-xs uppercase shadow-lg active:scale-90 transition-all">Încasează ✅</button>
+                            <button onclick="event.stopPropagation(); handleIncasareFactura('${escapeHtml(row.factura)}', ${row.rest})" class="bg-green-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl font-black text-[9px] sm:text-xs uppercase shadow-lg active:scale-90 transition-all">Încasează ✅</button>
                         </div>
                     </td>
                 </tr>
                 <tr id="fact-det-${idx}" class="hidden bg-slate-50 border-b border-gray-200">
                     <td colspan="2" class="px-4 sm:px-6 py-3">
                         <div class="bg-white rounded-2xl p-3 sm:p-4 border border-blue-100 shadow-inner">
-                            <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2">📦 Produse pe Factura ${row.factura}:</p>
+                            <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2">📦 Produse pe Factura ${escapeHtml(row.factura)}:</p>
                             ${produseHtml}
                         </div>
                     </td>
                 </tr>`;
             }).join('');
-            
+
             const totalColorClass = total < 0 ? 'text-blue-600' : (total > 0 ? 'text-red-600' : 'text-green-600');
             disp.className = `text-4xl sm:text-5xl font-black ${totalColorClass} tracking-tighter`;
             disp.innerText = total.toLocaleString('ro-RO', {minimumFractionDigits: 2}) + " RON";
@@ -1177,8 +1674,11 @@
         }
 
         function renderRestantieriList() {
-            showToast("Se calculează datoriile...");
-            
+            const scopeMsg = isSuperuser()
+                ? (['HD', 'AB', 'SB'].includes(activeClientFilter) ? `Restanțieri ${COUNTY_LABELS[activeClientFilter]}...` : 'Se calculează datoriile...')
+                : `Restanțieri ${COUNTY_LABELS[currentAgent.county] || currentAgent.county}...`;
+            showToast(scopeMsg);
+
             setTimeout(() => {
                 let grouped = {};
                 allSoldData.forEach(row => {
@@ -1187,24 +1687,33 @@
                 });
 
                 let debtors = [];
-                const merged = [...manuallyCreatedClients, ...allClients];
-                
+                const merged = [...manuallyCreatedClients, ...allClients].filter(c => {
+                    if (!canAccessClient(c)) return false;
+                    if (isSuperuser()) {
+                        const j = getClientJudet(c);
+                        if (['HD', 'AB', 'SB'].includes(activeClientFilter)) return j === activeClientFilter;
+                        if (activeClientFilter === 'OTHER') return !['HD', 'AB', 'SB'].includes(j);
+                    }
+                    return true;
+                });
+
                 merged.forEach(c => {
                     const kName = Object.keys(c).find(k => k.toLowerCase().includes("denumire"));
                     const kLoc = Object.keys(c).find(k => k.toLowerCase().includes("localitate"));
                     const name = c[kName] ? c[kName].toString() : '';
                     const loc = c[kLoc] ? c[kLoc].toString() : '';
+                    const jud = getClientJudet(c);
                     const norm = normalizeName(name);
-                    
+
                     let clientSold = 0;
                     for (let normKey in grouped) {
                         if (normKey.includes(norm) || norm.includes(normKey)) {
                             clientSold += grouped[normKey].sum;
                         }
                     }
-                    
+
                     if (Math.abs(clientSold) > 0.1) {
-                        debtors.push({ id: c._id, name: name, loc: loc, sold: clientSold });
+                        debtors.push({ id: c._id, name: name, loc: loc, jud: jud, sold: clientSold });
                     }
                 });
 
@@ -1212,23 +1721,21 @@
 
                 const container = document.getElementById('clients-list');
                 if(debtors.length === 0) {
-                    container.innerHTML = '<p class="p-10 text-center text-gray-400 font-bold italic">Niciun restanțier găsit.</p>';
+                    container.innerHTML = '<p class="p-10 text-center text-gray-400 font-bold italic">Niciun restanțier găsit în zona selectată.</p>';
                     return;
                 }
-
-                document.getElementById('btnFilterMyClients').className = 'sheet-tab sheet-tab-inactive shadow-md';
-                document.getElementById('btnFilterAllClients').className = 'sheet-tab sheet-tab-inactive shadow-md';
 
                 container.innerHTML = debtors.map(d => {
                     const color = d.sold > 0 ? 'text-red-600' : 'text-blue-600';
                     const sign = d.sold < 0 ? '-' : '';
                     const sumFmt = Math.abs(d.sold).toLocaleString('ro-RO', {minimumFractionDigits: 2});
-                    
-                    return `<div onclick="handleClientClick('${d.id}')" 
+                    const judBadge = d.jud ? `<span class="inline-block bg-red-50 text-red-700 text-[9px] font-black px-2 py-0.5 rounded-lg ml-1.5">${escapeHtml(d.jud)}</span>` : '';
+
+                    return `<div onclick="handleClientClick('${d.id}')"
                          class="client-card bg-white p-5 sm:p-7 rounded-2xl sm:rounded-[2.5rem] shadow-xl active:scale-[0.98] transition-all cursor-pointer flex justify-between items-center border-l-[8px] border-red-500">
                         <div class="flex-1 min-w-0 pr-3 sm:pr-4 pointer-events-none">
-                            <p class="text-base sm:text-2xl font-black text-dm-blue uppercase truncate leading-tight">${d.name}</p>
-                            <p class="text-[10px] sm:text-lg font-bold text-gray-400 mt-1 mb-2">📍 ${d.loc}</p>
+                            <p class="text-base sm:text-2xl font-black text-dm-blue uppercase truncate leading-tight">${escapeHtml(d.name)}</p>
+                            <p class="text-[10px] sm:text-lg font-bold text-gray-400 mt-1 mb-2">📍 ${escapeHtml(d.loc)}${judBadge}</p>
                             <span class="font-black text-lg sm:text-2xl ${color}">${sign}${sumFmt} RON</span>
                         </div>
                     </div>`;
@@ -1236,57 +1743,363 @@
 
             }, 100);
         }
-        
-        function toggleClientFilter(mine) {
-            showOnlyMyClients = mine;
-            document.getElementById('btnFilterMyClients').className = `sheet-tab ${mine ? 'sheet-tab-active' : 'sheet-tab-inactive'} shadow-md`;
-            document.getElementById('btnFilterAllClients').className = `sheet-tab ${!mine ? 'sheet-tab-active' : 'sheet-tab-inactive'} shadow-lg`;
-            filterClients();
-        }
 
         function updateClientUI() {
             const h = document.getElementById('header-client-name');
             const c = document.getElementById('cart-client-name');
             const a = document.getElementById('cart-client-address');
-            
+
             if (selectedClient) {
-                h.innerText = selectedClient.name; 
+                h.innerText = selectedClient.name;
                 h.className = "text-lg sm:text-2xl font-black truncate text-dm-yellow text-left";
-                
-                c.innerText = `${selectedClient.name} (${selectedClient.loc})`; 
+
+                c.innerText = `${selectedClient.name} (${selectedClient.loc}${selectedClient.judet ? ', ' + selectedClient.judet : ''})`;
                 c.classList.remove('text-red-500');
-                
+
                 if(a) a.innerText = `📍 Livrare: ${selectedClient.adresa || 'Nespecificat'}`;
             } else {
-                h.innerText = "Neselectat 👤"; 
+                h.innerText = "Neselectat 👤";
                 h.className = "text-lg sm:text-2xl font-black truncate text-white text-left opacity-30";
-                
-                c.innerText = "ATENȚIE: NICIUN CLIENT SELECTAT!"; 
+
+                c.innerText = "ATENȚIE: NICIUN CLIENT SELECTAT!";
                 c.classList.add('text-red-500');
-                
+
                 if(a) a.innerText = "";
             }
         }
 
-        // ====== LOGICA NOUĂ PENTRU CATEGORII ======
+        function openAddClient() {
+            const sel = document.getElementById('new-client-judet');
+            const locked = document.getElementById('new-client-judet-locked');
+            if (isSuperuser()) {
+                sel.classList.remove('hidden');
+                locked.classList.add('hidden');
+                sel.value = ['HD', 'AB', 'SB'].includes(activeClientFilter) ? activeClientFilter : 'HD';
+            } else {
+                sel.classList.add('hidden');
+                locked.classList.remove('hidden');
+                locked.innerText = `${currentAgent.county} - ${COUNTY_LABELS[currentAgent.county] || ''}`;
+            }
+            switchView('add-client');
+        }
+
+        function handleCreateClient() {
+            const n = document.getElementById('new-client-name').value.trim().toUpperCase();
+            const l = document.getElementById('new-client-loc').value.trim().toUpperCase();
+            if (!n || !l) { showToast("INTRODU NUME ȘI LOCALITATE (Câmpuri Obligatorii)!"); return; }
+
+            const judetVal = isSuperuser()
+                ? document.getElementById('new-client-judet').value
+                : currentAgent.county;
+
+            const newCli = {
+                _id: 'manual_' + Date.now(),
+                denumire: n,
+                localitate: l,
+                judet: judetVal,
+                adresa: document.getElementById('new-client-adresa').value.trim().toUpperCase(),
+                cod_fiscal: document.getElementById('new-client-cif').value.trim().toUpperCase(),
+                reg_com: document.getElementById('new-client-rc').value.trim().toUpperCase(),
+                tel: document.getElementById('new-client-tel').value.trim(),
+                den_agent: currentAgent.filter,
+                isManual: true
+            };
+
+            manuallyCreatedClients.push(newCli);
+            saveAgentData();
+
+            ['new-client-name','new-client-loc','new-client-cif','new-client-rc','new-client-tel','new-client-adresa'].forEach(id => document.getElementById(id).value = '');
+            showToast("CLIENT CREAT CU SUCCES!");
+            filterClients();
+            switchView('clients');
+        }
+
+        function openEditClient() {
+            if (!selectedClient) return;
+            document.getElementById('edit-client-name').value = selectedClient.name;
+            document.getElementById('edit-client-loc').value = selectedClient.loc;
+            document.getElementById('edit-client-cif').value = selectedClient.cif;
+            document.getElementById('edit-client-rc').value = selectedClient.rc;
+            document.getElementById('edit-client-tel').value = selectedClient.tel;
+            document.getElementById('edit-client-adresa').value = selectedClient.adresa || '';
+            const judWrap = document.getElementById('edit-judet-wrapper');
+            const judSel = document.getElementById('edit-client-judet');
+            if (isSuperuser()) {
+                judWrap.classList.remove('hidden');
+                const curJ = normalizeJudet(selectedClient.judet);
+                judSel.value = ['HD', 'AB', 'SB'].includes(curJ) ? curJ : 'ALTELE';
+            } else {
+                judWrap.classList.add('hidden');
+            }
+            switchView('edit-client');
+        }
+
+        function handleEditClientSave() {
+            const newName = document.getElementById('edit-client-name').value.trim().toUpperCase();
+            if (!newName) { showToast("NUME OBLIGATORIU!"); return; }
+
+            const key = selectedClient.originalName;
+            const judetVal = isSuperuser()
+                ? document.getElementById('edit-client-judet').value
+                : (selectedClient.judet || currentAgent.county);
+
+            const updatedData = {
+                name: newName,
+                loc: document.getElementById('edit-client-loc').value.trim().toUpperCase(),
+                judet: judetVal,
+                cif: document.getElementById('edit-client-cif').value.trim().toUpperCase(),
+                rc: document.getElementById('edit-client-rc').value.trim().toUpperCase(),
+                tel: document.getElementById('edit-client-tel').value.trim(),
+                adresa: document.getElementById('edit-client-adresa').value.trim().toUpperCase()
+            };
+
+            editedClients[key] = updatedData;
+            selectedClient = { ...selectedClient, ...updatedData };
+
+            saveAgentData();
+            showToast("DATE ACTUALIZATE!");
+            filterClients();
+            updateClientUI();
+            switchView('client-mode');
+        }
+
+        // ====== RAPORT VANZARI CALIN (SUPERUSER) ======
+
+        function onVanzariMonthChange() {
+            vanzariSelectedMonth = document.getElementById('vanzari-month-select').value;
+            renderVanzariDashboard();
+        }
+
+        function setVanzariDocMode(mode) {
+            vanzariDocMode = mode;
+            ['FA', 'F', 'A'].forEach(m => {
+                const el = document.getElementById(`vdoc-${m}`);
+                if (el) el.className = `sheet-tab ${m === mode ? 'sheet-tab-active' : 'sheet-tab-inactive'}`;
+            });
+            renderVanzariDashboard();
+        }
+
+        function setTopClientJudet(j) {
+            vanzariTopJudet = j;
+            ['ALL', 'AB', 'HD', 'SB'].forEach(k => {
+                const el = document.getElementById(`vtop-${k}`);
+                if (el) {
+                    el.className = k === j
+                        ? 'px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-dm-blue text-white'
+                        : 'px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-gray-100 text-gray-500';
+                }
+            });
+            renderVanzariDashboard();
+        }
+
+        function renderVanzariDashboard() {
+            if (!isSuperuser()) return;
+            const loadBox = document.getElementById('vanzari-loading-box');
+            const unlockBox = document.getElementById('vanzari-unlock-box');
+            const dash = document.getElementById('vanzari-dashboard');
+
+            if (!vanzariEncryptedPayload) {
+                loadBox.classList.remove('view-hidden');
+                unlockBox.classList.add('view-hidden');
+                dash.classList.add('view-hidden');
+                return;
+            }
+
+            if (!vanzariData) {
+                loadBox.classList.add('view-hidden');
+                unlockBox.classList.remove('view-hidden');
+                dash.classList.add('view-hidden');
+                return;
+            }
+
+            loadBox.classList.add('view-hidden');
+            unlockBox.classList.add('view-hidden');
+            dash.classList.remove('view-hidden');
+
+            document.getElementById('vanzari-updated-at').innerText = `Actualizat: ${vanzariData.generated_at || '-'} · G8 (F+A)`;
+
+            const months = vanzariData.months || [];
+            if (months.length === 0) return;
+
+            const sel = document.getElementById('vanzari-month-select');
+            if (sel.options.length !== months.length) {
+                sel.innerHTML = months.map(m => `<option value="${escapeHtml(m.key)}">${escapeHtml(m.label)}</option>`).join('');
+            }
+            if (!vanzariSelectedMonth || !months.some(m => m.key === vanzariSelectedMonth)) {
+                vanzariSelectedMonth = months[0].key;
+            }
+            sel.value = vanzariSelectedMonth;
+
+            const monthObj = months.find(m => m.key === vanzariSelectedMonth) || months[0];
+            const bucket = (monthObj.modes && monthObj.modes[vanzariDocMode]) ? monthObj.modes[vanzariDocMode] : null;
+            if (!bucket) return;
+
+            const tot = bucket.total || { docs: 0, net: 0, brut: 0, incasat: 0, restant: 0 };
+            const pctInc = tot.brut > 0 ? Math.max(0, Math.min(100, (tot.incasat / tot.brut) * 100)) : 0;
+
+            document.getElementById('vanzari-kpi-grid').innerHTML = `
+                <div class="bg-dm-blue text-white rounded-[1.5rem] p-4 sm:p-5 shadow-xl border-b-4 border-dm-yellow">
+                    <p class="text-[9px] font-black uppercase text-dm-yellow tracking-widest">Vânzare Netă (fără TVA)</p>
+                    <p class="text-xl sm:text-2xl font-black tracking-tight mt-1">${formatMoney(tot.net)} <span class="text-xs opacity-70">RON</span></p>
+                    <p class="text-[10px] font-bold text-white/60 mt-1">${tot.docs} documente G8</p>
+                </div>
+                <div class="bg-white rounded-[1.5rem] p-4 sm:p-5 shadow-xl border border-gray-100">
+                    <p class="text-[9px] font-black uppercase text-gray-400 tracking-widest">Total cu TVA (Brut)</p>
+                    <p class="text-xl sm:text-2xl font-black text-dm-blue tracking-tight mt-1">${formatMoney(tot.brut)} <span class="text-xs text-gray-400">RON</span></p>
+                    <p class="text-[10px] font-bold text-gray-400 mt-1">Facturat în ${escapeHtml(monthObj.label)}</p>
+                </div>
+                <div class="bg-green-50 rounded-[1.5rem] p-4 sm:p-5 shadow-md border border-green-200">
+                    <p class="text-[9px] font-black uppercase text-green-700 tracking-widest">Încasat</p>
+                    <p class="text-lg sm:text-2xl font-black text-green-700 tracking-tight mt-1">${formatMoney(tot.incasat)} <span class="text-xs opacity-70">RON</span></p>
+                    <p class="text-[10px] font-black text-green-600 mt-1">${pctInc.toFixed(1)}% încasat</p>
+                </div>
+                <div class="bg-red-50 rounded-[1.5rem] p-4 sm:p-5 shadow-md border border-red-200">
+                    <p class="text-[9px] font-black uppercase text-red-700 tracking-widest">Rămas de Încasat</p>
+                    <p class="text-lg sm:text-2xl font-black text-red-600 tracking-tight mt-1">${formatMoney(tot.restant)} <span class="text-xs opacity-70">RON</span></p>
+                    <p class="text-[10px] font-bold text-red-500 mt-1">Sold deschis din lună</p>
+                </div>
+            `;
+
+            // Defalcare Judete
+            const judOrder = ['AB', 'HD', 'SB', 'ALTELE'];
+            const judColors = { 'AB': 'bg-blue-600', 'HD': 'bg-amber-500', 'SB': 'bg-emerald-600', 'ALTELE': 'bg-slate-400' };
+            const judMap = bucket.judete || {};
+            const maxJudNet = Math.max(1, ...judOrder.map(k => Math.max(0, (judMap[k]?.net || 0))));
+
+            document.getElementById('vanzari-judete-list').innerHTML = judOrder.map(k => {
+                const row = judMap[k] || { docs: 0, net: 0, brut: 0, incasat: 0, restant: 0 };
+                if (k === 'ALTELE' && row.docs === 0) return '';
+                const share = tot.net > 0 ? Math.max(0, (row.net / tot.net) * 100) : 0;
+                const barW = Math.max(0, Math.min(100, (row.net / maxJudNet) * 100));
+                const fullName = COUNTY_LABELS[k] || k;
+                return `
+                    <div>
+                        <div class="flex justify-between items-baseline mb-1 gap-2">
+                            <div class="font-black text-dm-blue text-xs sm:text-sm uppercase">
+                                ${escapeHtml(fullName)} <span class="text-[10px] text-gray-400">(${k}) · ${row.docs} doc</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-black text-dm-blue text-sm sm:text-base">${formatMoney(row.net)} RON</span>
+                                <span class="text-[10px] font-bold text-gray-400 ml-1">(${share.toFixed(0)}%)</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden mb-1">
+                            <div class="${judColors[k] || 'bg-dm-blue'} h-2.5 rounded-full transition-all" style="width:${barW.toFixed(1)}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-bold text-gray-400">
+                            <span>Cu TVA: ${formatMoney(row.brut)} RON</span>
+                            <span class="${row.restant > 0.1 ? 'text-red-500' : 'text-green-600'}">Rest: ${formatMoney(row.restant)} RON</span>
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p class="text-center text-gray-400 text-xs font-bold py-4">Nicio vânzare în această lună.</p>';
+
+            // Defalcare Agenti
+            const agentOrder = ['Călin Mocean', 'Ovidiu Rahovean', 'Aurelian Folea', 'Alți / Neasignat'];
+            const agentColors = {
+                'Călin Mocean': 'bg-amber-500',
+                'Ovidiu Rahovean': 'bg-blue-600',
+                'Aurelian Folea': 'bg-emerald-600',
+                'Alți / Neasignat': 'bg-slate-400'
+            };
+            const agentMap = bucket.agenti || {};
+            const allAgentKeys = [...new Set([...agentOrder, ...Object.keys(agentMap)])];
+            const maxAgentNet = Math.max(1, ...allAgentKeys.map(k => Math.max(0, (agentMap[k]?.net || 0))));
+
+            document.getElementById('vanzari-agenti-list').innerHTML = allAgentKeys.map(k => {
+                const row = agentMap[k] || { docs: 0, net: 0, brut: 0, incasat: 0, restant: 0 };
+                if (k === 'Alți / Neasignat' && row.docs === 0) return '';
+                const share = tot.net > 0 ? Math.max(0, (row.net / tot.net) * 100) : 0;
+                const barW = Math.max(0, Math.min(100, (row.net / maxAgentNet) * 100));
+                return `
+                    <div>
+                        <div class="flex justify-between items-baseline mb-1 gap-2">
+                            <div class="font-black text-dm-blue text-xs sm:text-sm uppercase">
+                                ${escapeHtml(k)} <span class="text-[10px] text-gray-400">· ${row.docs} doc</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-black text-dm-blue text-sm sm:text-base">${formatMoney(row.net)} RON</span>
+                                <span class="text-[10px] font-bold text-gray-400 ml-1">(${share.toFixed(0)}%)</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden mb-1">
+                            <div class="${agentColors[k] || 'bg-dm-blue'} h-2.5 rounded-full transition-all" style="width:${barW.toFixed(1)}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-bold text-gray-400">
+                            <span>Cu TVA: ${formatMoney(row.brut)} RON</span>
+                            <span class="text-green-600">Încasat: ${formatMoney(row.incasat)} RON</span>
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p class="text-center text-gray-400 text-xs font-bold py-4">Nicio vânzare în această lună.</p>';
+
+            // Evolutie ultimele 6 luni
+            const last6 = months.slice(0, 6).reverse();
+            const max6 = Math.max(1, ...last6.map(m => Math.max(0, (m.modes?.[vanzariDocMode]?.total?.net || 0))));
+            document.getElementById('vanzari-trend-chart').innerHTML = last6.map(m => {
+                const v = m.modes?.[vanzariDocMode]?.total?.net || 0;
+                const d = m.modes?.[vanzariDocMode]?.total?.docs || 0;
+                const w = Math.max(2, Math.min(100, (v / max6) * 100));
+                const isSel = m.key === vanzariSelectedMonth;
+                return `
+                    <div onclick="vanzariSelectedMonth='${escapeHtml(m.key)}'; renderVanzariDashboard();" class="cursor-pointer active:opacity-80">
+                        <div class="flex justify-between text-[10px] sm:text-xs font-black mb-1">
+                            <span class="${isSel ? 'text-dm-blue' : 'text-gray-500'} uppercase">${escapeHtml(m.label)} (${d})</span>
+                            <span class="${isSel ? 'text-dm-blue' : 'text-gray-600'}">${formatMoney(v)} RON</span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                            <div class="${isSel ? 'bg-dm-yellow' : 'bg-dm-blue/70'} h-3 rounded-full transition-all" style="width:${w.toFixed(1)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Top Clienti
+            const allTop = bucket.top_clienti || [];
+            const filteredTop = vanzariTopJudet === 'ALL'
+                ? allTop
+                : allTop.filter(c => c.judet === vanzariTopJudet);
+            const topContainer = document.getElementById('vanzari-top-clienti');
+            if (filteredTop.length === 0) {
+                topContainer.innerHTML = '<p class="text-center text-gray-400 text-xs font-bold py-6 italic">Niciun client în filtrul selectat.</p>';
+            } else {
+                topContainer.innerHTML = filteredTop.slice(0, 15).map((c, idx) => `
+                    <div class="py-3 flex justify-between items-start gap-3">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-black text-dm-blue text-xs sm:text-sm uppercase truncate">${idx + 1}. ${escapeHtml(c.nume)}</p>
+                            <p class="text-[10px] font-bold text-gray-400 mt-0.5">
+                                <span class="bg-blue-50 text-dm-blue px-1.5 py-0.5 rounded font-black">${escapeHtml(c.judet)}</span>
+                                · ${escapeHtml(c.agent)} · ${c.docs} doc
+                            </p>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <p class="font-black text-dm-blue text-xs sm:text-sm">${formatMoney(c.net)} RON</p>
+                            <p class="text-[10px] font-bold ${c.restant > 0.1 ? 'text-red-500' : 'text-green-600'}">${c.restant > 0.1 ? 'Rest: ' + formatMoney(c.restant) : 'Încasat ✅'}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ====== LOGICA CATEGORII / PRODUSE ======
 
         function selectCategory(category) {
-            document.getElementById('searchInput').value = ''; 
+            document.getElementById('searchInput').value = '';
             selectedCategory = category;
             selectedSubcategory = null;
-            
+
             document.getElementById('brands-grid').classList.add('view-hidden');
             document.getElementById('product-section').classList.add('view-hidden');
             document.getElementById('category-placeholder').classList.add('view-hidden');
-            
+
             ALL_BRANDS.forEach(cat => {
-                const card = document.getElementById(`card-${cat.replace(/\s+/g, '')}`); 
+                const card = document.getElementById(`card-${cat.replace(/\s+/g, '')}`);
                 if (card) card.classList.toggle('selected-category', cat === category);
             });
-            
+
             currentCategoryData = allProductsRaw.filter(p => {
                 const n = p.denumire.toUpperCase();
-                
+
                 if (category === 'DM Auto Professional') return n.startsWith('DM AUTO') || n.startsWith('DMAUTO') || p.subcategorie === 'DM AUTO' || p.subcategorie === 'DM AUTO PROFESSIONAL';
                 if (category === 'Ravenol') return n.startsWith('RAV');
                 if (category === 'Cyclon') return n.startsWith('CYC');
@@ -1298,10 +2111,10 @@
                 if (category === 'Ipercomp') return p.subcategorie === 'IPERCOMP' || p.subcategorie === 'NOXARO' || p.subcategorie === 'CLUE' || n.includes('IPERCOMP') || n.includes('NOXARO') || n.includes('CLUE') || n.includes('KIT SIGURANTA') || n.includes('STINGATOR') || n.includes('TRUSA');
                 if (category === 'Fuchs') return n.includes('FUCHS') || n.startsWith('FUC') || p.subcategorie === 'FUCHS';
                 if (category === 'Febi') return n.includes('FEBI') || p.subcategorie === 'FEBI';
-                
+
                 return false;
             });
-            
+
             const uniqueSubcats = [...new Set(currentCategoryData.map(p => p.subcategorie))].sort((a, b) => {
                 if (category === 'DM Auto Professional') {
                     const ia = DM_PRO_SUBCAT_ORDER.indexOf(a);
@@ -1313,7 +2126,7 @@
                 return a.localeCompare(b);
             });
             renderSubcategories(category, uniqueSubcats);
-            
+
             document.getElementById('subcategories-section').classList.remove('view-hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1330,9 +2143,9 @@
             container.innerHTML = subcats.map(sc => {
                 const icon = (brandName === 'DM Auto Professional' && DM_PRO_SUBCAT_ICONS[sc]) ? DM_PRO_SUBCAT_ICONS[sc] : '📁';
                 return `
-                <div onclick="selectSubcategory('${sc}')" class="bg-white border-2 border-gray-100 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md cursor-pointer active:scale-95 transition-all text-center flex flex-col items-center justify-center min-h-[90px] sm:min-h-[110px]">
+                <div onclick="selectSubcategory('${escapeHtml(sc)}')" class="bg-white border-2 border-gray-100 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md cursor-pointer active:scale-95 transition-all text-center flex flex-col items-center justify-center min-h-[90px] sm:min-h-[110px]">
                     <span class="text-2xl sm:text-3xl mb-2 text-dm-yellow drop-shadow-sm">${icon}</span>
-                    <span class="font-black text-dm-blue text-[10px] sm:text-[12px] uppercase tracking-widest leading-tight break-words">${sc}</span>
+                    <span class="font-black text-dm-blue text-[10px] sm:text-[12px] uppercase tracking-widest leading-tight break-words">${escapeHtml(sc)}</span>
                 </div>
             `;
             }).join('');
@@ -1341,7 +2154,7 @@
         function selectSubcategory(subcat) {
             selectedSubcategory = subcat;
             document.getElementById('searchInput').value = '';
-            
+
             document.getElementById('subcategories-section').classList.add('view-hidden');
             document.getElementById('product-section').classList.remove('view-hidden');
             document.getElementById('selected-category-title').innerText = `${selectedCategory} - ${subcat}`;
@@ -1350,11 +2163,11 @@
             document.getElementById('product-section').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function filterProducts() { 
-            const q = document.getElementById('searchInput').value.toLowerCase().trim(); 
-            
+        function filterProducts() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+
             if (!selectedCategory) return;
-            
+
             if (!selectedSubcategory && q.length > 0) {
                 document.getElementById('subcategories-section').classList.add('view-hidden');
                 document.getElementById('product-section').classList.remove('view-hidden');
@@ -1371,32 +2184,30 @@
             }
 
             const filtrat = dataToFilter.filter(p => p.denumire.toLowerCase().includes(q) || (p.subcategorie && p.subcategorie.toLowerCase().includes(q)));
-            
+
             document.getElementById('productCount').innerText = `${filtrat.length} produse`;
-            renderProducts(filtrat); 
+            renderProducts(filtrat);
         }
 
-        function resetSelection() { 
-            document.getElementById('searchInput').value = ''; 
-            selectedCategory = null; 
+        function resetSelection() {
+            document.getElementById('searchInput').value = '';
+            selectedCategory = null;
             selectedSubcategory = null;
-            
-            document.getElementById('product-section').classList.add('view-hidden'); 
+
+            document.getElementById('product-section').classList.add('view-hidden');
             document.getElementById('subcategories-section').classList.add('view-hidden');
-            document.getElementById('category-placeholder').classList.remove('view-hidden'); 
+            document.getElementById('category-placeholder').classList.remove('view-hidden');
             document.getElementById('brands-grid').classList.remove('view-hidden');
-            
-            ALL_BRANDS.forEach(cat => { 
-                const card = document.getElementById(`card-${cat.replace(/\s+/g, '')}`); 
-                if (card) card.classList.remove('selected-category'); 
-            }); 
-            
-            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+
+            ALL_BRANDS.forEach(cat => {
+                const card = document.getElementById(`card-${cat.replace(/\s+/g, '')}`);
+                if (card) card.classList.remove('selected-category');
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function backToBrands() {
-            resetSelection();
-        }
+        function backToBrands() { resetSelection(); }
 
         function backToSubcategories() {
             document.getElementById('searchInput').value = '';
@@ -1406,24 +2217,22 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // ==========================================
-
         function renderProducts(products) {
             const tbody = document.getElementById('productTableBody'); if (!tbody) return;
             if (products.length === 0) { tbody.innerHTML = '<tr><td colspan="3" class="p-10 sm:p-20 text-center text-gray-400 font-black text-sm sm:text-xl">Niciun produs găsit.</td></tr>'; return; }
-            
+
             const dataToRender = products.slice(0, 150);
-            
+
             tbody.innerHTML = dataToRender.map(p => {
                 const name = p.denumire;
                 const pretNet = p.pret;
                 const stocVal = (p.stoc !== undefined && p.stoc !== "") ? parseFloat(p.stoc.toString().replace(/\./g, '').replace(',', '.')) : null;
                 const prodId = p.id;
                 const qty = cart[prodId] ? cart[prodId].quantity : 0;
-                
+
                 return `<tr class="${qty > 0 ? 'bg-yellow-50' : ''} border-b border-gray-100">
                     <td class="px-2 sm:px-6 py-3 sm:py-5 font-black text-dm-blue uppercase leading-tight tracking-tighter">
-                        <span class="text-[11px] sm:text-sm block mb-1 sm:mb-2 leading-tight">${name}</span>
+                        <span class="text-[11px] sm:text-sm block mb-1 sm:mb-2 leading-tight">${escapeHtml(name)}</span>
                         <div class="flex items-center gap-2 sm:gap-3">
                             <span class="text-xs sm:text-sm font-black text-blue-600/80">${pretNet.toFixed(2)} RON</span>
                             ${stocVal !== null ? `<span class="text-[9px] font-black ${stocVal>0?'text-green-600 bg-green-50':'text-red-500 bg-red-50'} px-2 py-0.5 rounded-lg border">STOC: ${stocVal.toFixed(0)}</span>` : ''}
@@ -1443,26 +2252,24 @@
 
         function renderOferte() {
             const tbody = document.getElementById('oferteTableBody'); if (!tbody) return;
-            if (allOferteData.length === 0) { 
-                tbody.innerHTML = '<tr><td colspan="5" class="p-10 sm:p-20 text-center text-gray-400 font-black text-sm sm:text-xl">Nu sunt oferte disponibile momentan.</td></tr>'; 
-                return; 
+            if (allOferteData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-10 sm:p-20 text-center text-gray-400 font-black text-sm sm:text-xl">Nu sunt oferte disponibile momentan.</td></tr>';
+                return;
             }
-            
+
             tbody.innerHTML = allOferteData.map(p => {
                 const name = p.denumire;
-                const pretNet = p.pret;
-                const stocVal = (p.stoc !== undefined && p.stoc !== "") ? parseFloat(p.stoc.toString().replace(/\./g, '').replace(',', '.')) : null;
                 const prodId = p.id;
                 const qty = cart[prodId] ? cart[prodId].quantity : 0;
-                
+
                 return `<tr class="${qty > 0 ? 'bg-red-50' : ''} border-b border-red-50">
                     <td class="pl-4 sm:pl-6 py-4">
-                        <span class="font-black text-[11px] sm:text-sm text-red-700 block mb-1 drop-shadow-sm whitespace-normal min-w-[150px]">${name}</span>
-                        <span class="text-[9px] font-black bg-red-100 text-red-800 px-2 py-0.5 rounded-lg border border-red-200">STOC: ${p.stocRaw}</span>
+                        <span class="font-black text-[11px] sm:text-sm text-red-700 block mb-1 drop-shadow-sm whitespace-normal min-w-[150px]">${escapeHtml(name)}</span>
+                        <span class="text-[9px] font-black bg-red-100 text-red-800 px-2 py-0.5 rounded-lg border border-red-200">STOC: ${escapeHtml(p.stocRaw)}</span>
                     </td>
-                    <td class="py-4 font-bold text-gray-500 text-[10px] sm:text-xs">${p.achizitieRaw}</td>
-                    <td class="py-4 font-black text-dm-blue text-[11px] sm:text-sm">${p.albaRaw}</td>
-                    <td class="py-4 font-black text-blue-600 text-[11px] sm:text-sm">${p.oradeaRaw}</td>
+                    <td class="py-4 font-bold text-gray-500 text-[10px] sm:text-xs">${escapeHtml(p.achizitieRaw)}</td>
+                    <td class="py-4 font-black text-dm-blue text-[11px] sm:text-sm">${escapeHtml(p.albaRaw)}</td>
+                    <td class="py-4 font-black text-blue-600 text-[11px] sm:text-sm">${escapeHtml(p.oradeaRaw)}</td>
                     <td class="pr-4 sm:pr-6 py-4">
                         <div class="flex items-center justify-center gap-1 sm:gap-2 bg-gray-50 rounded-xl sm:rounded-2xl p-1 border border-red-100 shadow-inner w-max mx-auto">
                             <button onclick="updateCart('${prodId}', -1)" class="qty-btn bg-white text-gray-400 shadow-sm border border-gray-100" style="width:32px;height:32px;font-size:1rem;">-</button>
@@ -1476,71 +2283,68 @@
 
         function updateCart(prodId, d) {
             let p = allProductsRaw.find(x => x.id === prodId);
-            if (!p) p = allOferteData.find(x => x.id === prodId); 
-            
+            if (!p) p = allOferteData.find(x => x.id === prodId);
+
             if (!p) return;
-            
+
             if (!cart[prodId]) cart[prodId] = { quantity: 0, data: p, category: p.isOferta ? 'OFERTA' : selectedCategory };
-            
+
             if (d > 0) {
                 let currentQty = cart[prodId].quantity;
                 let limit = p.stoc;
                 if (limit !== null && limit !== undefined && currentQty + d > limit) {
-                    showToast(`⚠️ STOC INSUFICIENT! LMITA ESTE ${limit} BUC.`);
+                    showToast(`⚠️ STOC INSUFICIENT! LIMITA ESTE ${limit} BUC.`);
                     return;
                 }
             }
 
             cart[prodId].quantity += d;
-            
-            if (cart[prodId].quantity <= 0) delete cart[prodId]; 
-            
-            saveAgentData(); 
-            
-            if(p.isOferta) {
-                renderOferte();
-            } else {
-                filterProducts();
-            }
-            
-            if (currentActiveView === 'cart') renderCart(); 
+
+            if (cart[prodId].quantity <= 0) delete cart[prodId];
+
+            saveAgentData();
+
+            if(p.isOferta) renderOferte();
+            else filterProducts();
+
+            if (currentActiveView === 'cart') renderCart();
             updateBadge();
         }
 
-        function updateBadge() { 
-            const c = Object.values(cart).reduce((s, i) => s + i.quantity, 0); 
-            const b = document.getElementById('cartBadge'); 
-            if (b) { b.innerText = c; b.classList.toggle('hidden', c === 0); } 
+        function updateBadge() {
+            const c = Object.values(cart).reduce((s, i) => s + i.quantity, 0);
+            const b = document.getElementById('cartBadge');
+            if (b) { b.innerText = c; b.classList.toggle('hidden', c === 0); }
         }
 
         function renderCart() {
             const tbody = document.getElementById('cart-content-table');
-            const em = document.getElementById('cart-empty-msg'); 
+            const em = document.getElementById('cart-empty-msg');
             if (!tbody) return;
-            
-            let totalNet = 0; 
+
+            let totalNet = 0;
             const items = Object.values(cart);
-            
-            if (items.length === 0) { 
-                tbody.innerHTML = ''; 
-                em.classList.remove('view-hidden'); 
-                document.getElementById('totalNoVat').innerText = '0.00 RON'; 
-                document.getElementById('totalWithVat').innerText = '0.00 RON'; 
-                return; 
+
+            if (items.length === 0) {
+                tbody.innerHTML = '';
+                em.classList.remove('view-hidden');
+                document.getElementById('totalNoVat').innerText = '0.00 RON';
+                document.getElementById('totalWithVat').innerText = '0.00 RON';
+                return;
             }
-            
+
             em.classList.add('view-hidden');
-            
+
             tbody.innerHTML = items.map(i => {
                 const name = i.data.denumire;
                 const pF_net = i.data.pret;
                 totalNet += i.quantity * pF_net;
-                
+
                 const prodId = i.data.id;
                 const nameColorClass = i.data.isOferta ? 'text-red-700' : 'text-dm-blue';
-                
+
                 return `<tr class="border-b border-gray-100">
-                    <td class="px-4 sm:px-6 py-4 font-black ${nameColorClass} uppercase text-[10px] sm:text-xs leading-tight">${name}<br><span class="text-[9px] sm:text-[10px] font-bold text-blue-600/60 mt-1 block">${pF_net.toFixed(2)} RON</span></td>
+                    <td class="px-4 sm:px-6 py-4 font-black ${nameColorClass} uppercase text-[10px] sm:text-xs leading-tight">${escapeHtml(name)}<br><span class="text-[9px] sm:text-[10px] font-bold text-blue-600/60 mt-1 block">${pF_net.toFixed(2)} RON</span></td>
                     <td class="py-4">
                         <div class="flex items-center justify-center gap-1 sm:gap-2 bg-gray-50 rounded-xl p-1 border border-gray-100">
                             <button onclick="updateCart('${prodId}', -1)" class="qty-btn bg-white text-gray-400 shadow-sm border border-gray-100" style="width:38px;height:38px;font-size:1.2rem;">-</button>
@@ -1551,27 +2355,27 @@
                     <td class="text-right pr-4 sm:pr-6 py-4 font-black ${nameColorClass} text-sm sm:text-base">${(i.quantity*pF_net).toFixed(2)}</td>
                 </tr>`;
             }).join('');
-            
+
             document.getElementById('totalNoVat').innerText = totalNet.toFixed(2) + ' RON';
             document.getElementById('totalWithVat').innerText = (totalNet * TVA_RATE).toFixed(2) + ' RON';
         }
 
-        function golesteCos() { 
-            if(confirm("Ești sigur că vrei să golești tot coșul?")) { 
-                cart = {}; 
-                saveAgentData(); 
-                updateBadge(); 
-                renderCart(); 
-                filterProducts(); 
+        function golesteCos() {
+            if(confirm("Ești sigur că vrei să golești tot coșul?")) {
+                cart = {};
+                saveAgentData();
+                updateBadge();
+                renderCart();
+                filterProducts();
                 renderOferte();
-            } 
+            }
         }
 
         function salveazaComanda(isDraft) {
-            if (!selectedClient && !isDraft) { 
-                showToast("EROARE: SELECTEAZĂ CLIENTUL MAI ÎNTÂI!"); 
-                switchView('clients'); 
-                return; 
+            if (!selectedClient && !isDraft) {
+                showToast("EROARE: SELECTEAZĂ CLIENTUL MAI ÎNTÂI!");
+                switchView('clients');
+                return;
             }
             if (Object.keys(cart).length === 0) {
                 showToast("COȘUL ESTE GOL!");
@@ -1580,47 +2384,47 @@
 
             const docSelector = document.querySelector('input[name="docType"]:checked');
             const docType = docSelector ? docSelector.value : 'FACTURĂ';
-            
-            const ts = new Date().toLocaleString('ro-RO'); 
+
+            const ts = new Date().toLocaleString('ro-RO');
             let total = 0;
             Object.values(cart).forEach(i => total += i.quantity * i.data.pret);
-            
-            window.orderHistory.unshift({ 
-                timestamp: ts, 
-                total: total.toFixed(2), 
-                items: Object.keys(cart).length, 
-                cartData: JSON.parse(JSON.stringify(cart)), 
-                status: isDraft ? 'Ciornă' : 'Trimisă', 
+
+            window.orderHistory.unshift({
+                timestamp: ts,
+                total: total.toFixed(2),
+                items: Object.keys(cart).length,
+                cartData: JSON.parse(JSON.stringify(cart)),
+                status: isDraft ? 'Ciornă' : 'Trimisă',
                 client: selectedClient,
                 docType: docType
             });
-            
-            saveAgentData(); 
-            
-            if (!isDraft) { 
-                trimiteWhatsApp(ts, cart, docType); 
-                cart = {}; 
-                selectedClient = null; 
-                saveAgentData(); 
-                updateBadge(); 
-                updateClientUI(); 
-                switchView('history'); 
-            } else { 
-                showToast("COMANDĂ SALVATĂ CA CIORNĂ!"); 
-                switchView('history'); 
+
+            saveAgentData();
+
+            if (!isDraft) {
+                trimiteWhatsApp(ts, cart, docType);
+                cart = {};
+                selectedClient = null;
+                saveAgentData();
+                updateBadge();
+                updateClientUI();
+                switchView('history');
+            } else {
+                showToast("COMANDĂ SALVATĂ CA CIORNĂ!");
+                switchView('history');
             }
         }
 
         function trimiteWhatsApp(ts, data, docType = 'FACTURĂ') {
             const clientName = selectedClient ? selectedClient.name : "N/A";
             const clientAdresa = (selectedClient && selectedClient.adresa) ? selectedClient.adresa : ((selectedClient && selectedClient.loc) ? selectedClient.loc : "Nespecificat");
-            
+
             let msg = `Salut! Comandă nouă\n🏢 DM Auto Sebeș\n\n👤 AGENT: ${currentAgent.name}\n🛒 CLIENT: ${clientName}\n📍 ADRESĂ: ${clientAdresa}\n📄 DOCUMENT: ${docType}\n📅 Data: ${ts}\n\n`;
-            
+
             Object.values(data).forEach(i => {
                 msg += `👉 ${i.quantity} x ${i.data.denumire} (${i.data.pret.toFixed(2)} RON/buc)\n`;
             });
-            
+
             let total = 0;
             Object.values(data).forEach(i => total += i.quantity * i.data.pret);
             msg += `\n💰 Total Estimat Net: ${total.toFixed(2)} RON`;
@@ -1630,46 +2434,46 @@
 
         function renderHistory() {
             const c = document.getElementById('history-content'); if (!c) return;
-            
-            if (window.orderHistory.length === 0) { 
-                c.innerHTML = '<div class="p-12 sm:p-20 text-center text-gray-400 font-bold uppercase tracking-widest italic text-sm">Istoric Gol. Nu ai făcut nicio comandă.</div>'; 
-                return; 
+
+            if (window.orderHistory.length === 0) {
+                c.innerHTML = '<div class="p-12 sm:p-20 text-center text-gray-400 font-bold uppercase tracking-widest italic text-sm">Istoric Gol. Nu ai făcut nicio comandă.</div>';
+                return;
             }
-            
+
             c.innerHTML = window.orderHistory.map((o, idx) => `
                 <div onclick="veziDetaliiComanda(${idx})" class="bg-white p-6 sm:p-8 rounded-[2rem] shadow-xl border-l-[12px] border-dm-yellow active:scale-[0.98] transition-all cursor-pointer">
                     <div class="flex justify-between items-start mb-4">
-                        <span class="text-[10px] font-black text-gray-400 italic">${o.timestamp}</span>
-                        <span class="${o.status==='Ciornă'?'bg-blue-100 text-blue-700':'bg-green-100 text-green-700'} text-[9px] font-black px-3 py-1.5 rounded-xl uppercase">${o.status}</span>
+                        <span class="text-[10px] font-black text-gray-400 italic">${escapeHtml(o.timestamp)}</span>
+                        <span class="${o.status==='Ciornă'?'bg-blue-100 text-blue-700':'bg-green-100 text-green-700'} text-[9px] font-black px-3 py-1.5 rounded-xl uppercase">${escapeHtml(o.status)}</span>
                     </div>
-                    <p class="text-base sm:text-xl font-black text-dm-blue uppercase leading-none truncate mb-2">${o.client ? o.client.name : 'Client Nespecificat'}</p>
-                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">📄 ${o.docType || 'FACTURĂ'}</p>
+                    <p class="text-base sm:text-xl font-black text-dm-blue uppercase leading-none truncate mb-2">${escapeHtml(o.client ? o.client.name : 'Client Nespecificat')}</p>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">📄 ${escapeHtml(o.docType || 'FACTURĂ')}</p>
                     <div class="flex justify-between items-end border-t border-gray-50 pt-4">
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">${o.items} REPERE</p>
-                        <p class="text-lg sm:text-xl font-black text-dm-blue">${o.total} RON</p>
+                        <p class="text-lg sm:text-xl font-black text-dm-blue">${escapeHtml(o.total)} RON</p>
                     </div>
                 </div>`
             ).join('');
         }
 
         function veziDetaliiComanda(idx) {
-            currentViewingOrderIndex = idx; 
-            const o = window.orderHistory[idx]; 
+            currentViewingOrderIndex = idx;
+            const o = window.orderHistory[idx];
             switchView('order-details');
-            
+
             document.getElementById('order-details-header').innerHTML = `
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-xs font-black text-gray-400 uppercase italic">DETALII COMANDĂ</h3>
-                    <span class="text-[9px] font-black bg-gray-100 px-3 py-1.5 rounded-xl uppercase">${o.status}</span>
+                    <span class="text-[9px] font-black bg-gray-100 px-3 py-1.5 rounded-xl uppercase">${escapeHtml(o.status)}</span>
                 </div>
-                <p class="text-lg sm:text-2xl font-black text-dm-blue uppercase mb-1 leading-none">${o.client ? o.client.name : 'Fara Client'}</p>
-                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4">📄 DOC: ${o.docType || 'FACTURĂ'}</p>
-                <p class="text-2xl sm:text-4xl font-black text-dm-blue italic tracking-tighter">${o.total} RON</p>`;
-                
+                <p class="text-lg sm:text-2xl font-black text-dm-blue uppercase mb-1 leading-none">${escapeHtml(o.client ? o.client.name : 'Fara Client')}</p>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4">📄 DOC: ${escapeHtml(o.docType || 'FACTURĂ')}</p>
+                <p class="text-2xl sm:text-4xl font-black text-dm-blue italic tracking-tighter">${escapeHtml(o.total)} RON</p>`;
+
             document.getElementById('order-details-items').innerHTML = Object.values(o.cartData).map(i => {
                 return `<div class="flex justify-between items-center py-3 border-b border-gray-50">
                     <div class="flex flex-col pr-3">
-                        <span class="font-black text-dm-blue text-[11px] sm:text-sm uppercase leading-tight mb-1">${i.data.denumire}</span>
+                        <span class="font-black text-dm-blue text-[11px] sm:text-sm uppercase leading-tight mb-1">${escapeHtml(i.data.denumire)}</span>
                         <span class="text-[10px] font-black text-blue-600/60">${i.data.pret.toFixed(2)} RON</span>
                     </div>
                     <span class="font-black bg-gray-100 px-3 py-2 rounded-xl text-sm sm:text-base text-dm-blue whitespace-nowrap">x ${i.quantity}</span>
@@ -1677,118 +2481,77 @@
             }).join('');
         }
 
-        function incarcaComandaInCos() { 
-            if (currentViewingOrderIndex === null) return; 
-            const o = window.orderHistory[currentViewingOrderIndex]; 
-            cart = JSON.parse(JSON.stringify(o.cartData)); 
-            selectedClient = o.client; 
-            saveAgentData(); 
-            updateClientUI(); 
-            switchView('cart'); 
+        function incarcaComandaInCos() {
+            if (currentViewingOrderIndex === null) return;
+            const o = window.orderHistory[currentViewingOrderIndex];
+            cart = JSON.parse(JSON.stringify(o.cartData));
+            selectedClient = o.client;
+            saveAgentData();
+            updateClientUI();
+            switchView('cart');
             showToast("MUTATĂ ÎN COȘ PENTRU MODIFICARE!");
         }
 
-        function retrimiteComandaDirect() { 
-            if (currentViewingOrderIndex === null) return; 
-            const o = window.orderHistory[currentViewingOrderIndex]; 
-            selectedClient = o.client; 
+        function retrimiteComandaDirect() {
+            if (currentViewingOrderIndex === null) return;
+            const o = window.orderHistory[currentViewingOrderIndex];
+            selectedClient = o.client;
             const docType = o.docType || 'FACTURĂ';
-            trimiteWhatsApp(o.timestamp, o.cartData, docType); 
-            if (o.status === 'Ciornă') { 
-                window.orderHistory[currentViewingOrderIndex].status = 'Trimisă'; 
-                saveAgentData(); 
-                renderHistory(); 
-            } 
+            trimiteWhatsApp(o.timestamp, o.cartData, docType);
+            if (o.status === 'Ciornă') {
+                window.orderHistory[currentViewingOrderIndex].status = 'Trimisă';
+                saveAgentData();
+                renderHistory();
+            }
         }
 
-        function stergeComandaCurenta() { 
-            if (currentViewingOrderIndex === null) return; 
-            if (confirm("Ștergi definitiv această comandă din istoric?")) { 
-                window.orderHistory.splice(currentViewingOrderIndex, 1); 
-                saveAgentData(); 
-                switchView('history'); 
-            } 
+        function stergeComandaCurenta() {
+            if (currentViewingOrderIndex === null) return;
+            if (confirm("Ștergi definitiv această comandă din istoric?")) {
+                window.orderHistory.splice(currentViewingOrderIndex, 1);
+                saveAgentData();
+                switchView('history');
+            }
         }
 
-        function handleCreateClient() {
-            const n = document.getElementById('new-client-name').value.trim().toUpperCase();
-            const l = document.getElementById('new-client-loc').value.trim().toUpperCase();
-            if (!n || !l) { showToast("INTRODU NUME ȘI LOCALITATE (Câmpuri Obligatorii)!"); return; }
-            
-            const newCli = { 
-                _id: 'manual_' + Date.now(), 
-                denumire: n, 
-                localitate: l, 
-                adresa: document.getElementById('new-client-adresa').value.trim().toUpperCase(),
-                cod_fiscal: document.getElementById('new-client-cif').value.trim().toUpperCase(), 
-                reg_com: document.getElementById('new-client-rc').value.trim().toUpperCase(), 
-                tel: document.getElementById('new-client-tel').value.trim(), 
-                den_agent: currentAgent.filter, 
-                isManual: true 
-            };
-            
-            manuallyCreatedClients.push(newCli); 
-            saveAgentData();
-            
-            ['new-client-name','new-client-loc','new-client-cif','new-client-rc','new-client-tel','new-client-adresa'].forEach(id => document.getElementById(id).value = '');
-            showToast("CLIENT CREAT CU SUCCES!"); 
-            filterClients(); 
-            switchView('clients');
-        }
-
-        function openEditClient() {
-            if (!selectedClient) return;
-            document.getElementById('edit-client-name').value = selectedClient.name;
-            document.getElementById('edit-client-loc').value = selectedClient.loc;
-            document.getElementById('edit-client-cif').value = selectedClient.cif;
-            document.getElementById('edit-client-rc').value = selectedClient.rc;
-            document.getElementById('edit-client-tel').value = selectedClient.tel;
-            document.getElementById('edit-client-adresa').value = selectedClient.adresa || '';
-            switchView('edit-client');
-        }
-
-        function handleEditClientSave() {
-            const newName = document.getElementById('edit-client-name').value.trim().toUpperCase();
-            if (!newName) { showToast("NUME OBLIGATORIU!"); return; }
-            
-            const key = selectedClient.originalName; 
-            
-            const updatedData = {
-                name: newName,
-                loc: document.getElementById('edit-client-loc').value.trim().toUpperCase(),
-                cif: document.getElementById('edit-client-cif').value.trim().toUpperCase(),
-                rc: document.getElementById('edit-client-rc').value.trim().toUpperCase(),
-                tel: document.getElementById('edit-client-tel').value.trim(),
-                adresa: document.getElementById('edit-client-adresa').value.trim().toUpperCase()
-            };
-
-            editedClients[key] = updatedData;
-            selectedClient = { ...selectedClient, ...updatedData }; 
-            
-            saveAgentData();
-            showToast("DATE ACTUALIZATE!");
-            filterClients(); 
-            updateClientUI();
-            switchView('client-mode');
-        }
-
-        async function triggerManualSync() { 
+        async function triggerManualSync() {
             showToast("ACTUALIZARE LIVE...");
-            await syncMasterData(); 
-            await syncOferteData(); 
-            await syncClients(); 
-            await syncSoldData();
+            const tasks = [syncMasterData(), syncOferteData(), syncClients(), syncSoldData()];
+            if (isSuperuser()) tasks.push(syncVanzariCalin());
+            await Promise.all(tasks);
             showToast("Bază de date actualizată!");
-            
-            if(selectedCategory) selectCategory(selectedCategory); 
+
+            if(selectedCategory) selectCategory(selectedCategory);
             if(currentActiveView === 'oferte') renderOferte();
+            if(currentActiveView === 'vanzari') renderVanzariDashboard();
         }
 
-        window.addEventListener('load', () => { 
-            const s = localStorage.getItem('dmauto_session'); 
-            if (s) { currentAgent = JSON.parse(s); initApp(); } 
+        window.addEventListener('load', () => {
+            try {
+                const raw = localStorage.getItem('dmauto_session');
+                if (raw) {
+                    const s = JSON.parse(raw);
+                    if (s && s.v === SESSION_VER && AGENTS[s.id]) {
+                        const cfg = AGENTS[s.id];
+                        currentAgent = {
+                            v: SESSION_VER,
+                            id: s.id,
+                            name: cfg.name,
+                            filter: cfg.filter,
+                            role: cfg.role,
+                            county: cfg.county,
+                            allowedCounties: cfg.allowedCounties,
+                            zoneLabel: cfg.zoneLabel
+                        };
+                        initApp();
+                    } else {
+                        localStorage.removeItem('dmauto_session');
+                    }
+                }
+            } catch (e) {
+                localStorage.removeItem('dmauto_session');
+            }
         });
-
     </script>
 </body>
 </html>
