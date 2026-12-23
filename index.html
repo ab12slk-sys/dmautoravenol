@@ -2054,17 +2054,26 @@
                 `;
             }).join('');
 
-            // Top Clienti
+            // Top Clienti (sold total cumulat din Facturi_Neincasate.xlsx + click pt Situatie Financiara)
             const allTop = bucket.top_clienti || [];
             const filteredTop = vanzariTopJudet === 'ALL'
                 ? allTop
                 : allTop.filter(c => c.judet === vanzariTopJudet);
+            window._vanzariTopDisplayed = filteredTop.slice(0, 30);
             const topContainer = document.getElementById('vanzari-top-clienti');
-            if (filteredTop.length === 0) {
+            if (window._vanzariTopDisplayed.length === 0) {
                 topContainer.innerHTML = '<p class="text-center text-gray-400 text-xs font-bold py-6 italic">Niciun client în filtrul selectat.</p>';
             } else {
-                topContainer.innerHTML = filteredTop.slice(0, 15).map((c, idx) => `
-                    <div class="py-3 flex justify-between items-start gap-3">
+                topContainer.innerHTML = window._vanzariTopDisplayed.map((c, idx) => {
+                    const soldTotal = getClientTotalSold(c.nume);
+                    let soldHtml = '<span class="text-green-600">Sold total: La zi ✅</span>';
+                    if (soldTotal > 0.1) {
+                        soldHtml = `<span class="text-red-600">Sold total: ${formatMoney(soldTotal)} RON ➔</span>`;
+                    } else if (soldTotal < -0.1) {
+                        soldHtml = `<span class="text-blue-600">Credit: ${formatMoney(Math.abs(soldTotal))} RON ➔</span>`;
+                    }
+                    return `
+                    <div onclick="openClientSoldFromVanzari(${idx})" class="py-3 flex justify-between items-start gap-3 cursor-pointer active:bg-blue-50/50 rounded-xl px-1 transition-colors">
                         <div class="flex-1 min-w-0">
                             <p class="font-black text-dm-blue text-xs sm:text-sm uppercase truncate">${idx + 1}. ${escapeHtml(c.nume)}</p>
                             <p class="text-[10px] font-bold text-gray-400 mt-0.5">
@@ -2074,11 +2083,76 @@
                         </div>
                         <div class="text-right flex-shrink-0">
                             <p class="font-black text-dm-blue text-xs sm:text-sm">${formatMoney(c.net)} RON</p>
-                            <p class="text-[10px] font-bold ${c.restant > 0.1 ? 'text-red-500' : 'text-green-600'}">${c.restant > 0.1 ? 'Rest: ' + formatMoney(c.restant) : 'Încasat ✅'}</p>
+                            <p class="text-[10px] font-black mt-0.5">${soldHtml}</p>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
+        }
+
+        function getClientTotalSold(clientName) {
+            const targetNorm = normalizeName(clientName);
+            if (!targetNorm || !allSoldData.length) return 0;
+            let totalSold = 0;
+            allSoldData.forEach(row => {
+                if (row.clientNorm && (row.clientNorm.includes(targetNorm) || targetNorm.includes(row.clientNorm))) {
+                    totalSold += row.rest;
+                }
+            });
+            return totalSold;
+        }
+
+        function openClientSoldFromVanzari(idx) {
+            const c = (window._vanzariTopDisplayed || [])[idx];
+            if (!c) return;
+            const targetNorm = normalizeName(c.nume);
+            const merged = [...manuallyCreatedClients, ...allClients];
+            const found = merged.find(x => {
+                const kName = Object.keys(x).find(k => k.toLowerCase().includes('denumire'));
+                const nm = kName && x[kName] ? x[kName].toString().trim() : '';
+                const nNorm = normalizeName(nm);
+                return nNorm && (nNorm === targetNorm || nNorm.includes(targetNorm) || targetNorm.includes(nNorm));
+            });
+
+            if (found) {
+                const kName = Object.keys(found).find(k => k.toLowerCase().includes('denumire'));
+                const kLoc = Object.keys(found).find(k => k.toLowerCase().includes('localitate')) || 'localitate';
+                const kCIF = Object.keys(found).find(k => k.toLowerCase().includes('cod_fiscal')) || 'cod_fiscal';
+                const kRC = Object.keys(found).find(k => k.toLowerCase().includes('reg_com')) || 'reg_com';
+                const kTel = Object.keys(found).find(k => k.toLowerCase().includes('tel')) || 'tel';
+                const kAdresa = Object.keys(found).find(k => k.toLowerCase().includes('adres')) || 'adresa';
+                const origName = found[kName] ? found[kName].toString().trim() : c.nume;
+                let clientData = {
+                    _id: found._id,
+                    originalName: origName,
+                    name: origName,
+                    loc: found[kLoc] || '',
+                    judet: getClientJudet(found) || c.judet || '',
+                    cif: found[kCIF] || '',
+                    rc: found[kRC] || '',
+                    tel: found[kTel] || '',
+                    adresa: found[kAdresa] || ''
+                };
+                if (editedClients[origName]) clientData = { ...clientData, ...editedClients[origName] };
+                selectedClient = clientData;
+            } else {
+                selectedClient = {
+                    _id: 'vanzari_' + idx,
+                    originalName: c.nume,
+                    name: c.nume,
+                    loc: c.judet || '',
+                    judet: c.judet || '',
+                    cif: '',
+                    rc: '',
+                    tel: '',
+                    adresa: ''
+                };
+            }
+            saveAgentData();
+            updateClientUI();
+            renderSoldItems();
+            switchView('incasare');
         }
 
         // ====== LOGICA CATEGORII / PRODUSE ======
